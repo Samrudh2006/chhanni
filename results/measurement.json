@@ -1,0 +1,329 @@
+{
+  "tool": {
+    "name": "chhanni",
+    "version": "1.0.0"
+  },
+  "corpus": {
+    "sources": [
+      "https://lists.apache.org/api/mbox.lua?list=dev&domain=cassandra.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=dev&domain=hadoop.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=dev&domain=httpd.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=dev&domain=kafka.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=dev&domain=lucene.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=dev&domain=spark.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=dev&domain=kafka.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=user&domain=cassandra.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=user&domain=hadoop.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=user&domain=spark.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=users&domain=httpd.apache.org",
+      "https://lists.apache.org/api/mbox.lua?list=users&domain=tomcat.apache.org"
+    ],
+    "fetched": "2026-12-29T04:00:56Z",
+    "mbox_sha256": [
+      "42dfb437a5dd3d61aa37c92991dec831431231ef87a4372e3ea5c3a1e85cf323",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "99dc796276c626aaf26a5704e43e70d980b8f48f411a3690e373f63953759c2a",
+      "3839ac064866f069e4462edeade4751f6cd05b627186e358d675db3e978e297c",
+      "b6bcfb5cbf7301d5ad75015a55c7acaa3cc531c1c301133e76f8c1efd9ed8361",
+      "056aa3008073a4cac77116a6926b7c10419d91e99e82fcfeba7dcea1586d53e4",
+      "3",
+      "8",
+      "3",
+      "9",
+      "a",
+      "c",
+      "0",
+      "6",
+      "4",
+      "8",
+      "6",
+      "6",
+      "f",
+      "0",
+      "6",
+      "9",
+      "e",
+      "4",
+      "4",
+      "6",
+      "2",
+      "e",
+      "d",
+      "e",
+      "a",
+      "d",
+      "e",
+      "4",
+      "7",
+      "5",
+      "1",
+      "f",
+      "6",
+      "c",
+      "d",
+      "0",
+      "5",
+      "b",
+      "6",
+      "2",
+      "7",
+      "1",
+      "8",
+      "6",
+      "e",
+      "3",
+      "5",
+      "8",
+      "d",
+      "6",
+      "7",
+      "5",
+      "d",
+      "b",
+      "3",
+      "e",
+      "9",
+      "7",
+      "8",
+      "e",
+      "2",
+      "9",
+      "7",
+      "c",
+      "4bc7f4985391fb0e490c9a0c848ddeb787c07c9b63862169f530c64577d38110",
+      "415c568f507969505fe664e6d694f1f8df4552281e6e6fd0898fe30a3806ac6f",
+      "773940981ad5fab6da049d8ff3afc34d9a72ecccfe459e60e7cf7be075508580",
+      "52b0307f74d54dd67b7cbf28ba08e6107265ee2378f5fbfeb3edb46cf3ed49c8",
+      "3e4b65bfcf5c7c248fffe7ad085340948c9b30e03d5a0fc53b7af31a01516cbd"
+    ],
+    "mbox_bytes": 24268412,
+    "messages": 2328
+  },
+  "headline": {
+    "messages": 2328,
+    "with_dkim_signature": 2299,
+    "dkim_pass_recorded": 907,
+    "signature_covers_from": 2299,
+    "signature_covers_from_share": 0.987543,
+    "length_limited": 0,
+    "weak_hash": 0,
+    "arc_sets": 693,
+    "aligned_with_from": 2277,
+    "aligned_share": 0.978093
+  },
+  "findings_by_id": {
+    "slow-hop": 592,
+    "policy-none": 658,
+    "misaligned": 22
+  },
+  "senders": {
+    "domains": 34,
+    "domains_by_policy": {
+      "quarantine": 8,
+      "none": 16,
+      "no DMARC record": 10
+    },
+    "top_senders": [
+      {
+        "domain": "kafka.apache.org",
+        "messages": 1304,
+        "policy": "quarantine"
+      },
+      {
+        "domain": "gmail.com",
+        "messages": 585,
+        "policy": "none"
+      },
+      {
+        "domain": "spark.apache.org",
+        "messages": 71,
+        "policy": "quarantine"
+      },
+      {
+        "domain": "cassandra.apache.org",
+        "messages": 61,
+        "policy": "quarantine"
+      },
+      {
+        "domain": "builds.apache.org",
+        "messages": 58,
+        "policy": "quarantine"
+      },
+      {
+        "domain": "tomcat.apache.org",
+        "messages": 55,
+        "policy": "quarantine"
+      },
+      {
+        "domain": "httpd.apache.org",
+        "messages": 41,
+        "policy": "quarantine"
+      },
+      {
+        "domain": "gnarula.com",
+        "messages": 24,
+        "policy": "none published"
+      },
+      {
+        "domain": "lucene.apache.org",
+        "messages": 23,
+        "policy": "quarantine"
+      },
+      {
+        "domain": "novatec-inc.com",
+        "messages": 22,
+        "policy": "none"
+      },
+      {
+        "domain": "bernardobotella.com",
+        "messages": 16,
+        "policy": "none"
+      },
+      {
+        "domain": "paradoxica.net",
+        "messages": 7,
+        "policy": "none published"
+      }
+    ]
+  },
+  "engine": {
+    "sha256": "341d01bbb548e32df5cda7bfc9a769c6f50837c3bf08208f744d9fab680d5475",
+    "messages": 2328,
+    "note": "sha256 of the canonical analysis of every message in the corpus, so the browser engine can prove it read the same 2,328 messages the same way"
+  },
+  "attempts": [
+    {
+      "list": "dev@kafka.apache.org",
+      "mbox_bytes": 6567958,
+      "messages": 846,
+      "seconds": 26.2,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=kafka.apache.org"
+    },
+    {
+      "list": "dev@spark.apache.org",
+      "mbox_bytes": 3709474,
+      "messages": 234,
+      "seconds": 14.9,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=spark.apache.org"
+    },
+    {
+      "list": "user@spark.apache.org",
+      "mbox_bytes": 43212,
+      "messages": 4,
+      "seconds": 0.9,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=user&domain=spark.apache.org"
+    },
+    {
+      "list": "user@hadoop.apache.org",
+      "mbox_bytes": 122337,
+      "messages": 9,
+      "seconds": 1.1,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=user&domain=hadoop.apache.org"
+    },
+    {
+      "list": "dev@cassandra.apache.org",
+      "mbox_bytes": 3184404,
+      "messages": 142,
+      "seconds": 12.8,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=cassandra.apache.org"
+    },
+    {
+      "list": "user@cassandra.apache.org",
+      "mbox_bytes": 11348,
+      "messages": 1,
+      "seconds": 0.7,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=user&domain=cassandra.apache.org"
+    },
+    {
+      "list": "users@tomcat.apache.org",
+      "mbox_bytes": 937997,
+      "messages": 101,
+      "seconds": 4.0,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=users&domain=tomcat.apache.org"
+    },
+    {
+      "list": "dev@httpd.apache.org",
+      "mbox_bytes": 722692,
+      "messages": 84,
+      "seconds": 3.2,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=httpd.apache.org"
+    },
+    {
+      "list": "dev@hadoop.apache.org",
+      "mbox_bytes": 0,
+      "messages": 0,
+      "seconds": 0.6,
+      "status": "empty",
+      "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=hadoop.apache.org"
+    },
+    {
+      "list": "dev@tomcat.apache.org",
+      "note": "curl exit 28",
+      "seconds": 45.0,
+      "status": "failed",
+      "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=tomcat.apache.org"
+    },
+    {
+      "list": "users@httpd.apache.org",
+      "mbox_bytes": 25681,
+      "messages": 3,
+      "seconds": 0.8,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=users&domain=httpd.apache.org"
+    },
+    {
+      "list": "dev@lucene.apache.org",
+      "mbox_bytes": 2375351,
+      "messages": 58,
+      "seconds": 9.7,
+      "status": "ok",
+      "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=lucene.apache.org"
+    }
+  ],
+  "comparison": {
+    "tools": [
+      {
+        "name": "MXToolbox Email Header Analyzer",
+        "url": "https://mxtoolbox.com/EmailHeaders.aspx",
+        "printed_the_policy": true
+      },
+      {
+        "name": "Google Admin Toolbox Messageheader",
+        "url": "https://toolbox.googleapps.com/apps/messageheader/",
+        "printed_the_policy": true
+      },
+      {
+        "name": "Microsoft Message Header Analyzer",
+        "url": "https://mha.azurewebsites.net/",
+        "printed_the_policy": true
+      },
+      {
+        "name": "EasyDMARC Email Header Analyzer",
+        "url": "https://easydmarc.com/tools/email-header-analyzer",
+        "printed_the_policy": false
+      }
+    ],
+    "what_this_supports": "Of the three tools that accepted a pasted header, one printed the policy in force and the alignment flags without saying what they mean together, and two printed neither the policy nor an alignment verdict. None of the three put the recorded pass, the signing domain, the visible sender and the policy in one place with a reason. The claim is about these three on this message; it is not a claim about every free checker, and MXToolbox is the counter-example to any version of it that says otherwise."
+  },
+  "measurement": {
+    "generated": "2026-12-29T04:06:10Z",
+    "determinism": {
+      "runs": 2,
+      "identical": true
+    },
+    "elapsed_s": 1.0
+  },
+  "files": {
+    "corpus_sha256": "ced50cdb235d80623e7b31d4aa3525c3da0702d2d7f14c09ef559a97e71f02ef",
+    "policies_sha256": "14fd6c6c379d4fd748af667ccbec6575e1c71557590866cf87b710e1f2ac55dd"
+  },
+  "report_sha256": "7e07753c996aa3f73883973f4f9dd07c175a31a7ab78822abce28675f03baf58"
+}

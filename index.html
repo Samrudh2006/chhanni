@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chhanni - what an email's authentication result is worth</title>
+<meta name="description" content="chhanni reads an email's headers and says what its authentication result actually covers: which headers the signature signs, whether the signing domain is the sender's domain, and what policy is in force. Every number comes from a pinned corpus of real mail.">
+<meta property="og:title" content="chhanni - a pass is not a verdict">
+<meta property="og:description" content="22 messages in 2,328 pass DKIM under a domain that is not the sender's, and 682 passes come from a domain that enforces nothing.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css?v=f7512a1b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23f2f0f6'/%3E%3Cpath d='M6 10h20M6 16h20M6 22h20' stroke='%231b1725' stroke-width='2'/%3E%3Cpath d='M6 16h20' stroke='%237a1f4b' stroke-width='2.6'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="strip">
+  <a class="mark" href="./">chhanni</a>
+  <span class="strip-note">what an email's authentication result is worth</span>
+  <nav class="strip-nav">
+    <a href="workspace.html">the workspace</a>
+    <a href="FACTS.md">facts</a>
+    <a href="https://github.com/Samrudh2006/chhanni">github</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <h1>A pass is not a verdict.</h1>
+  <p class="standfirst">
+    A mail gateway writes <code>dkim=pass</code> and the reader takes it as "this message is from who it says".
+    Often it is not what the pass says: the signature can belong to the platform that sent the mail rather than the
+    person in the From line, and the domain's own policy can ask receivers to deliver a forgery anyway.
+  </p>
+  <p class="lede">
+    <strong>chhanni</strong> reads the headers and answers what the pass covers: which headers the signature signs,
+    whether the signing domain is the sender's, what policy is in force for the sender's domain, what the SPF record
+    costs a receiver to evaluate, and where the message actually travelled. The example below is a real message from
+    the pinned corpus, read in your browser as the page loads.
+  </p>
+
+  <p class="cta-row">
+    <a class="cta" href="workspace.html">Paste your own headers</a>
+    <span class="cta-note">no signup, nothing uploaded: the reading happens in the tab, and a Gmail "Show original"
+      paste is enough</span>
+  </p>
+
+  <section class="specimen">
+    <p class="specimen-cap">The opening example &middot; one message from the corpus, read by this page</p>
+    <div class="specimen-grid">
+      <div class="doc" id="specimen-doc">loading the message…</div>
+      <div class="reading" id="specimen-reading">reading it…</div>
+    </div>
+  </section>
+
+  <section id="hides">
+    <div class="sec-head"><span class="sec-n">02</span><h2>What a pass hides</h2></div>
+    <p class="sub">
+      Six things a recorded <code>dkim=pass</code> does not tell you. Each one is a mechanism in the tool, and the
+      count beside it is how often it fired across the pinned corpus, rendered from
+      <code>results/measurement.json</code>.
+    </p>
+    <ol class="hides" id="hides-list"></ol>
+  </section>
+
+  <section id="measured">
+    <div class="sec-head"><span class="sec-n">03</span><h2>Measured</h2></div>
+    <p class="sub" id="corpus-scope">loading the corpus numbers…</p>
+    <div class="stats" id="stats"></div>
+    <p class="sub" style="margin-top:18px">
+      The corpus is Apache's public list archive, fetched list by list by <code>widen.py</code>, which records what
+      every attempt did. Twelve lists are in it; one returned nothing and one timed out mid-download. That log is
+      below rather than in a footnote, because a corpus that grew only where the server let it has to say so.
+    </p>
+    <div class="table-wrap"><table class="t" id="attempts"></table></div>
+  </section>
+
+  <section id="checkers">
+    <div class="sec-head"><span class="sec-n">04</span><h2>What the free checkers print</h2></div>
+    <p class="sub">
+      The same message was given to three free header analyzers that accept a pasted header, and what each printed is
+      recorded verbatim in <code>results/comparison.json</code>. One of them does show the policy in force; the claim
+      here is narrower than "nobody does this", and the table says which verdicts are comparable and which are an
+      artefact of pasting a header with no body.
+    </p>
+    <div class="table-wrap"><table class="t" id="comparison"></table></div>
+    <p class="sub" id="comparison-note" style="margin-top:16px"></p>
+  </section>
+
+  <section id="run">
+    <div class="sec-head"><span class="sec-n">05</span><h2>Run it</h2></div>
+<pre class="code">git clone https://github.com/Samrudh2006/chhanni &amp;&amp; cd chhanni
+
+python3 widen.py                 # fetch the corpus, one list per attempt, resumably
+python3 policies.py              # DMARC and SPF records for every sender domain, over DoH
+python3 measure.py               # the numbers on this page -> results/measurement.json
+python3 hunt.py                  # the counter-example hunt over the corpus
+python3 engine_check.py          # Python engine vs browser engine, message by message
+python3 chhanni.py read FILE     # one message's headers, from the command line</pre>
+    <p class="sub">Python 3.9+ and the standard library only. Every source is free: Apache's list archive, and
+      Cloudflare's public DNS-over-HTTPS resolver. No key, no account, no paid plan.</p>
+  </section>
+
+  <div class="provenance" id="provenance">checking the files this page was built from…</div>
+
+</div>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p>
+      chhanni is MIT licensed. Built by <a href="https://github.com/Samrudh2006">Samrudh</a>. Every figure is
+      rendered from <a href="results/measurement.json">results/measurement.json</a> and
+      <a href="results/comparison.json">results/comparison.json</a>; the same numbers with the commands that
+      reproduce them are in <a href="FACTS.md">FACTS.md</a>.
+    </p>
+    <p>
+      chhanni reads headers and does not verify a signature's cryptography: a pasted header has no body to hash. It
+      reads what a signature claims to cover, and what policy is in force, which is the part a pass does not tell you.
+      <span id="stamp-note"></span>
+    </p>
+  </div>
+</footer>
+
+<script src="engine.js?v=ad4086f1"></script>
+<script src="app.js?v=5d43fe82"></script>
+</body>
+</html>

@@ -1,0 +1,752 @@
+{
+ "checked": "2026-12-29T04:01:03Z",
+ "domains": {
+  "apache.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "quarantine",
+    "record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@apache.org",
+    "rua": "mailto:dmarc@apache.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.11,
+   "spf": {
+    "includes": [
+     "_spf.apache.org"
+    ],
+    "lookups": 2,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.apache.org -all"
+   }
+  },
+  "appriver3651009906.onmicrosoft.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.12,
+   "spf": {
+    "includes": [
+     "spf.protection.outlook.com"
+    ],
+    "lookups": 1,
+    "mechanisms": 2,
+    "record": "v=spf1 include:spf.protection.outlook.com -all"
+   }
+  },
+  "asu.edu": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1;p=none;rua=mailto:dmarc_rua@emaildefense.proofpoint.com,mailto:520e7c331d224e8e90af4e79b08d1c95@dmarc-reports.cloudflare.net;ruf=mailto:dmarc_ruf@emaildefense.proofpoint.com;fo=1",
+    "rua": "mailto:dmarc_rua@emaildefense.proofpoint.com,mailto:520e7c331d224e8e90af4e79b08d1c95@dmarc-reports.cloudflare.net",
+    "ruf": "mailto:dmarc_ruf@emaildefense.proofpoint.com",
+    "subdomain_policy": null
+   },
+   "seconds": 0.35,
+   "spf": {
+    "includes": [
+     "spf.asu.edu",
+     "spf2.asu.edu",
+     "lsoft.com",
+     "_spf.google.com",
+     "spf.protection.outlook.com"
+    ],
+    "lookups": 5,
+    "mechanisms": 6,
+    "record": "v=spf1 +include:spf.asu.edu include:spf2.asu.edu include:lsoft.com include:_spf.google.com include:spf.protection.outlook.com ~all"
+   }
+  },
+  "bernardobotella-com.20260707.gappssmtp.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "gappssmtp.com",
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; sp=none; rua=mailto:mailauth-reports@google.com",
+    "rua": "mailto:mailauth-reports@google.com",
+    "ruf": null,
+    "subdomain_policy": "none"
+   },
+   "seconds": 0.2,
+   "spf": null
+  },
+  "bernardobotella.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none;",
+    "rua": null,
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.08,
+   "spf": null
+  },
+  "builds.apache.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "apache.org",
+    "pct": null,
+    "policy": "quarantine",
+    "record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@apache.org",
+    "rua": "mailto:dmarc@apache.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.09,
+   "spf": null
+  },
+  "cassandra.apache.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "apache.org",
+    "pct": null,
+    "policy": "quarantine",
+    "record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@apache.org",
+    "rua": "mailto:dmarc@apache.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.13,
+   "spf": {
+    "includes": [
+     "_spf.apache.org"
+    ],
+    "lookups": 2,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.apache.org -all"
+   }
+  },
+  "christopherschultz.net": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; rua=mailto:tr1uz6bg@ag.us.dmarcian.com;",
+    "rua": "mailto:tr1uz6bg@ag.us.dmarcian.com",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.16,
+   "spf": {
+    "includes": [
+     "_spf.google.com"
+    ],
+    "lookups": 1,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.google.com ~all"
+   }
+  },
+  "dbtsai.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.06,
+   "spf": {
+    "includes": [
+     "_spf.google.com"
+    ],
+    "lookups": 1,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.google.com ~all"
+   }
+  },
+  "dikebata.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.72,
+   "spf": {
+    "includes": [],
+    "lookups": 2,
+    "mechanisms": 7,
+    "record": "v=spf1 +a +mx +ip4:38.246.90.36 +ip4:72.52.251.3 +ip4:74.50.117.21 +ip4:96.30.48.39 ~all"
+   }
+  },
+  "gatewaygeomatics.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none;",
+    "rua": null,
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.37,
+   "spf": {
+    "includes": [
+     "_spf.mailroots.namespro.ca",
+     "_spf.palladium.namespro.ca"
+    ],
+    "lookups": 7,
+    "mechanisms": 5,
+    "record": "v=spf1 a mx include:_spf.mailroots.namespro.ca include:_spf.palladium.namespro.ca ~all"
+   }
+  },
+  "gbiv.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.13,
+   "spf": {
+    "includes": [
+     "netblocks.dreamhost.com",
+     "relay.mailchannels.net"
+    ],
+    "lookups": 3,
+    "mechanisms": 4,
+    "record": "v=spf1 mx include:netblocks.dreamhost.com include:relay.mailchannels.net -all"
+   }
+  },
+  "gmail.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; sp=quarantine; rua=mailto:mailauth-reports@google.com",
+    "rua": "mailto:mailauth-reports@google.com",
+    "ruf": null,
+    "subdomain_policy": "quarantine"
+   },
+   "seconds": 0.05,
+   "spf": {
+    "includes": [
+     "_spf.google.com"
+    ],
+    "lookups": 1,
+    "mechanisms": 1,
+    "record": "v=spf1 redirect=_spf.google.com"
+   }
+  },
+  "gnarula.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.06,
+   "spf": {
+    "includes": [
+     "spf.messagingengine.com"
+    ],
+    "lookups": 1,
+    "mechanisms": 2,
+    "record": "v=spf1 include:spf.messagingengine.com ?all"
+   }
+  },
+  "hadoop.apache.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "apache.org",
+    "pct": null,
+    "policy": "quarantine",
+    "record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@apache.org",
+    "rua": "mailto:dmarc@apache.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.08,
+   "spf": {
+    "includes": [
+     "_spf.apache.org"
+    ],
+    "lookups": 2,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.apache.org -all"
+   }
+  },
+  "hotmail.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; rua=mailto:rua@dmarc.microsoft;ruf=mailto:ruf@dmarc.microsoft;fo=1:s:d",
+    "rua": "mailto:rua@dmarc.microsoft",
+    "ruf": "mailto:ruf@dmarc.microsoft",
+    "subdomain_policy": null
+   },
+   "seconds": 0.05,
+   "spf": {
+    "includes": [
+     "spf2.outlook.com"
+    ],
+    "lookups": 1,
+    "mechanisms": 2,
+    "record": "v=spf1 include:spf2.outlook.com -all"
+   }
+  },
+  "httpd.apache.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "apache.org",
+    "pct": null,
+    "policy": "quarantine",
+    "record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@apache.org",
+    "rua": "mailto:dmarc@apache.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.09,
+   "spf": {
+    "includes": [
+     "_spf.apache.org"
+    ],
+    "lookups": 2,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.apache.org -all"
+   }
+  },
+  "jagunet.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; rua=mailto:postmaster@jagunet.com",
+    "rua": "mailto:postmaster@jagunet.com",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.06,
+   "spf": {
+    "includes": [
+     "spf.smtp2go.com"
+    ],
+    "lookups": 1,
+    "mechanisms": 5,
+    "record": "v=spf1 ip4:129.121.162.66 ip4:209.133.192.0/24 ip4:209.133.199.0/24 include:spf.smtp2go.com -all"
+   }
+  },
+  "kafka.apache.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "apache.org",
+    "pct": null,
+    "policy": "quarantine",
+    "record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@apache.org",
+    "rua": "mailto:dmarc@apache.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.08,
+   "spf": {
+    "includes": [
+     "_spf.apache.org"
+    ],
+    "lookups": 2,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.apache.org -all"
+   }
+  },
+  "kippdata.de": {
+   "checked": "2026-12-29T04:01:03Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.74,
+   "spf": {
+    "includes": [],
+    "lookups": 1,
+    "mechanisms": 2,
+    "record": "v=spf1 mx ~all"
+   }
+  },
+  "links.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; rua=mailto:ben@links.org; ",
+    "rua": "mailto:ben@links.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.07,
+   "spf": {
+    "includes": [
+     "_spf.google.com",
+     "spf.messagingengine.com"
+    ],
+    "lookups": 2,
+    "mechanisms": 3,
+    "record": "v=spf1 include:_spf.google.com include:spf.messagingengine.com ?all"
+   }
+  },
+  "live.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": "100",
+    "policy": "none",
+    "record": "v=DMARC1; p=none; sp=quarantine; pct=100; rua=mailto:rua@dmarc.microsoft; ruf=mailto:ruf@dmarc.microsoft; fo=1",
+    "rua": "mailto:rua@dmarc.microsoft",
+    "ruf": "mailto:ruf@dmarc.microsoft",
+    "subdomain_policy": "quarantine"
+   },
+   "seconds": 0.13,
+   "spf": {
+    "includes": [
+     "spf-a.hotmail.com",
+     "spf-b.hotmail.com",
+     "spf-c.hotmail.com",
+     "spf-d.hotmail.com",
+     "spf.protection.outlook.com"
+    ],
+    "lookups": 5,
+    "mechanisms": 6,
+    "record": "v=spf1 include:spf-a.hotmail.com include:spf-b.hotmail.com include:spf-c.hotmail.com include:spf-d.hotmail.com include:spf.protection.outlook.com ~all"
+   }
+  },
+  "lucene.apache.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "apache.org",
+    "pct": null,
+    "policy": "quarantine",
+    "record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@apache.org",
+    "rua": "mailto:dmarc@apache.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.1,
+   "spf": {
+    "includes": [
+     "_spf.apache.org"
+    ],
+    "lookups": 2,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.apache.org -all"
+   }
+  },
+  "matiaslara.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; rua=mailto:460fb2cb3fdf4d7788e4ba42f585f3a3@dmarc-reports.cloudflare.net",
+    "rua": "mailto:460fb2cb3fdf4d7788e4ba42f585f3a3@dmarc-reports.cloudflare.net",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.11,
+   "spf": {
+    "includes": [
+     "amazonses.com"
+    ],
+    "lookups": 1,
+    "mechanisms": 3,
+    "record": "v=spf1 ip4:186.4.251.197 include:amazonses.com -all"
+   }
+  },
+  "naver.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; rua=mailto:dmarc_reports@worksmobile.com",
+    "rua": "mailto:dmarc_reports@worksmobile.com",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.15,
+   "spf": {
+    "includes": [],
+    "lookups": 0,
+    "mechanisms": 9,
+    "record": "v=spf1 ip4:111.91.135.0/27 ip4:125.209.208.0/20 ip4:125.209.224.0/19 ip4:210.89.163.112 ip4:210.89.173.104/29 ip4:114.111.35.0/24 ip4:61.247.196.0/24 ip4:61.247.197.0/24 ~all"
+   }
+  },
+  "netbsd.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none;",
+    "rua": null,
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.15,
+   "spf": {
+    "includes": [],
+    "lookups": 2,
+    "mechanisms": 5,
+    "record": "v=spf1 a mx ip4:199.233.217.192/27 ip6:2001:470:a085:999::/64 ?all"
+   }
+  },
+  "novatec-inc.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": "100",
+    "policy": "none",
+    "record": "v=DMARC1; p=none; pct=100; fo=1; rua=mailto:dmarc-reports@novatec-inc.com",
+    "rua": "mailto:dmarc-reports@novatec-inc.com",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.05,
+   "spf": {
+    "includes": [
+     "spf.protection.outlook.com"
+    ],
+    "lookups": 3,
+    "mechanisms": 6,
+    "record": "v=spf1 mx a ip4:24.142.169.12/32 ip6:2603:6011:2d02:ee82:f66d:4ff:fe5f:ffd1 include:spf.protection.outlook.com ~all"
+   }
+  },
+  "olafkock.de": {
+   "checked": "2026-12-29T04:01:03Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none;",
+    "rua": null,
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.93,
+   "spf": {
+    "includes": [
+     "_spf.perfora.net",
+     "_spf-eu.ionos.com",
+     "_spf.kundenserver.de"
+    ],
+    "lookups": 3,
+    "mechanisms": 4,
+    "record": "v=spf1 include:_spf.perfora.net include:_spf-eu.ionos.com include:_spf.kundenserver.de ~all"
+   }
+  },
+  "oss.nttdata.com": {
+   "checked": "2026-12-29T04:01:03Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; rua=mailto:dmarc-report@oss.nttdata.com",
+    "rua": "mailto:dmarc-report@oss.nttdata.com",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.69,
+   "spf": {
+    "includes": [],
+    "lookups": 1,
+    "mechanisms": 2,
+    "record": "v=spf1 a:oss.nttdata.com -all"
+   }
+  },
+  "outlook.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "pct": "100",
+    "policy": "none",
+    "record": "v=DMARC1; p=none; sp=quarantine; pct=100; rua=mailto:rua@dmarc.microsoft; ruf=mailto:ruf@dmarc.microsoft; fo=1",
+    "rua": "mailto:rua@dmarc.microsoft",
+    "ruf": "mailto:ruf@dmarc.microsoft",
+    "subdomain_policy": "quarantine"
+   },
+   "seconds": 0.04,
+   "spf": {
+    "includes": [
+     "spf2.outlook.com"
+    ],
+    "lookups": 1,
+    "mechanisms": 2,
+    "record": "v=spf1 include:spf2.outlook.com -all"
+   }
+  },
+  "paradoxica.net": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.11,
+   "spf": {
+    "includes": [
+     "icloud.com"
+    ],
+    "lookups": 5,
+    "mechanisms": 1,
+    "record": "v=spf1 redirect=icloud.com"
+   }
+  },
+  "quasardata.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.33,
+   "spf": {
+    "includes": [
+     "zcsend.net",
+     "spf.protection.outlook.com"
+    ],
+    "lookups": 4,
+    "mechanisms": 6,
+    "record": "v=spf1 a mx ip4:204.61.223.26 include:zcsend.net include:spf.protection.outlook.com -all"
+   }
+  },
+  "rielau.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.08,
+   "spf": {
+    "includes": [
+     "secureserver.net"
+    ],
+    "lookups": 3,
+    "mechanisms": 2,
+    "record": "v=spf1 include:secureserver.net -all"
+   }
+  },
+  "shupletsov-ca.20260707.gappssmtp.com": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "gappssmtp.com",
+    "pct": null,
+    "policy": "none",
+    "record": "v=DMARC1; p=none; sp=none; rua=mailto:mailauth-reports@google.com",
+    "rua": "mailto:mailauth-reports@google.com",
+    "ruf": null,
+    "subdomain_policy": "none"
+   },
+   "seconds": 0.15,
+   "spf": null
+  },
+  "shupletsov.ca": {
+   "checked": "2026-12-29T04:01:03Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.51,
+   "spf": {
+    "includes": [
+     "dc-aa8e722993._spfm.shupletsov.ca"
+    ],
+    "lookups": 1,
+    "mechanisms": 2,
+    "record": "v=spf1 include:dc-aa8e722993._spfm.shupletsov.ca ~all"
+   }
+  },
+  "spark.apache.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "apache.org",
+    "pct": null,
+    "policy": "quarantine",
+    "record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@apache.org",
+    "rua": "mailto:dmarc@apache.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.13,
+   "spf": {
+    "includes": [
+     "_spf.apache.org"
+    ],
+    "lookups": 2,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.apache.org -all"
+   }
+  },
+  "tantaoui.com": {
+   "checked": "2026-12-29T04:01:03Z",
+   "dmarc": {
+    "record": null
+   },
+   "seconds": 0.59,
+   "spf": {
+    "includes": [
+     "mx.ovh.com"
+    ],
+    "lookups": 3,
+    "mechanisms": 2,
+    "record": "v=spf1 include:mx.ovh.com ~all"
+   }
+  },
+  "tomcat.apache.org": {
+   "checked": "2026-12-29T04:01:02Z",
+   "dmarc": {
+    "adkim": null,
+    "aspf": null,
+    "from_parent": "apache.org",
+    "pct": null,
+    "policy": "quarantine",
+    "record": "v=DMARC1; p=quarantine; rua=mailto:dmarc@apache.org",
+    "rua": "mailto:dmarc@apache.org",
+    "ruf": null,
+    "subdomain_policy": null
+   },
+   "seconds": 0.09,
+   "spf": {
+    "includes": [
+     "_spf.apache.org"
+    ],
+    "lookups": 2,
+    "mechanisms": 2,
+    "record": "v=spf1 include:_spf.apache.org -all"
+   }
+  }
+ },
+ "method": "One DoH lookup per domain at Cloudflare's public resolver, then the same walk a receiver does: the SPF record, its lookup-costing mechanisms, and every include and redirect descended to a depth a receiver would also stop at. DMARC is read from _dmarc.<domain>, falling back to the organizational domain when the subdomain publishes nothing.",
+ "resolver": "https://cloudflare-dns.com/dns-query"
+}

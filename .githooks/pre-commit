@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run the staging guard before every commit. It catches the case where git's stat
+# cache skipped a restored file, which reports a clean tree and ships yesterday's
+# bytes.
+python3 scripts/check_staged.py --intends-all || exit 1

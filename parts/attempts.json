@@ -1,0 +1,99 @@
+{
+ "attempts": [
+  {
+   "list": "dev@kafka.apache.org",
+   "mbox_bytes": 6567958,
+   "messages": 846,
+   "seconds": 26.2,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=kafka.apache.org"
+  },
+  {
+   "list": "dev@spark.apache.org",
+   "mbox_bytes": 3709474,
+   "messages": 234,
+   "seconds": 14.9,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=spark.apache.org"
+  },
+  {
+   "list": "user@spark.apache.org",
+   "mbox_bytes": 43212,
+   "messages": 4,
+   "seconds": 0.9,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=user&domain=spark.apache.org"
+  },
+  {
+   "list": "user@hadoop.apache.org",
+   "mbox_bytes": 122337,
+   "messages": 9,
+   "seconds": 1.1,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=user&domain=hadoop.apache.org"
+  },
+  {
+   "list": "dev@cassandra.apache.org",
+   "mbox_bytes": 3184404,
+   "messages": 142,
+   "seconds": 12.8,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=cassandra.apache.org"
+  },
+  {
+   "list": "user@cassandra.apache.org",
+   "mbox_bytes": 11348,
+   "messages": 1,
+   "seconds": 0.7,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=user&domain=cassandra.apache.org"
+  },
+  {
+   "list": "users@tomcat.apache.org",
+   "mbox_bytes": 937997,
+   "messages": 101,
+   "seconds": 4.0,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=users&domain=tomcat.apache.org"
+  },
+  {
+   "list": "dev@httpd.apache.org",
+   "mbox_bytes": 722692,
+   "messages": 84,
+   "seconds": 3.2,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=httpd.apache.org"
+  },
+  {
+   "list": "dev@hadoop.apache.org",
+   "mbox_bytes": 0,
+   "messages": 0,
+   "seconds": 0.6,
+   "status": "empty",
+   "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=hadoop.apache.org"
+  },
+  {
+   "list": "dev@tomcat.apache.org",
+   "note": "curl exit 28",
+   "seconds": 45.0,
+   "status": "failed",
+   "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=tomcat.apache.org"
+  },
+  {
+   "list": "users@httpd.apache.org",
+   "mbox_bytes": 25681,
+   "messages": 3,
+   "seconds": 0.8,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=users&domain=httpd.apache.org"
+  },
+  {
+   "list": "dev@lucene.apache.org",
+   "mbox_bytes": 2375351,
+   "messages": 58,
+   "seconds": 9.7,
+   "status": "ok",
+   "url": "https://lists.apache.org/api/mbox.lua?list=dev&domain=lucene.apache.org"
+  }
+ ]
+}

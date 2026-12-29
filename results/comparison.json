@@ -1,0 +1,109 @@
+{
+  "generated": "2026-12-29T04:05:00Z",
+  "method": "One message from the pinned corpus, fed to each tool the way its own page asks for it. The message is message 9 of data/corpus.json: Subject 'Re: [VOTE] Release Apache Cassandra 6.0-alpha3', From contacto@bernardobotella.com, DKIM d=bernardobotella-com.20260707.gappssmtp.com, and bernardobotella.com publishes v=DMARC1; p=none;. What was fed is recorded per tool, because a verdict produced by the input is not a verdict about the tool. The full message, headers and body, is saved as sample-misaligned.eml so a tool that accepts a file can be given the whole thing.",
+  "message": {
+    "index": 9,
+    "subject": "Re: [VOTE] Release Apache Cassandra 6.0-alpha3",
+    "from": "Bernardo Botella <contacto@bernardobotella.com>",
+    "dkim_d": "bernardobotella-com.20260707.gappssmtp.com",
+    "recorded_auth_results": "spamproc1-he-fi.apache.org (amavisd-new); dkim=pass (2048-bit key) header.d=bernardobotella-com.20260707.gappssmtp.com",
+    "from_domain_policy": "v=DMARC1; p=none;",
+    "header_bytes": 3513,
+    "full_message_bytes": 21485
+  },
+  "tools": [
+    {
+      "name": "MXToolbox Email Header Analyzer",
+      "url": "https://mxtoolbox.com/EmailHeaders.aspx",
+      "fed": "the header block, pasted into the page's own textarea",
+      "accepts": "a pasted header only; there is no file or raw-message input on this page",
+      "verdicts": [
+        {
+          "check": "DMARC policy of the From domain",
+          "printed": "the record v=DMARC1; p=none; for bernardobotella.com, its tags decoded, and the line 'DMARC Policy Not Enabled: DMARC Quarantine/Reject policy not enabled'",
+          "comparable": true
+        },
+        {
+          "check": "DKIM alignment",
+          "printed": "a problem icon beside 'DKIM Alignment'",
+          "comparable": true
+        },
+        {
+          "check": "SPF alignment",
+          "printed": "a problem icon beside 'SPF Alignment'",
+          "comparable": true
+        },
+        {
+          "check": "SPF authentication",
+          "printed": "an ok icon beside 'SPF Authenticated'",
+          "comparable": true
+        },
+        {
+          "check": "DKIM authentication",
+          "printed": "a problem icon beside 'DKIM Authenticated'",
+          "comparable": false,
+          "why": "a pasted header carries no body, so the signature cannot be verified; the page itself warns that copy and paste 'can cause problems with things like DKIM Validation'. This verdict is an artefact of the input, not a finding about the tool."
+        }
+      ],
+      "notes": "It does show the From domain's policy and it does flag both alignments. It prints the five verdicts as coloured icons with no words, and it does not say what they mean together."
+    },
+    {
+      "name": "Google Admin Toolbox Messageheader",
+      "url": "https://toolbox.googleapps.com/apps/messageheader/",
+      "fed": "the same header block, pasted into the page's own textbox",
+      "accepts": "a pasted header or a dropped text file",
+      "verdicts": [
+        {
+          "check": "DKIM signing domain",
+          "printed": "DKIM: pass with domain Unknown!",
+          "comparable": true,
+          "why": "the signature names its domain in plain text in d=, so this is the tool failing to read a field it was given, not an artefact of the input"
+        },
+        {
+          "check": "DMARC policy of the From domain",
+          "printed": "nothing; the tool prints no DMARC verdict and no policy",
+          "comparable": true
+        },
+        {
+          "check": "SPF",
+          "printed": "nothing; the tool prints no SPF verdict",
+          "comparable": true
+        }
+      ],
+      "notes": "Its hop table is good and it states plainly that hostnames are taken from the submitted header and not verified. What it does not do is report the policy or the alignment."
+    },
+    {
+      "name": "Microsoft Message Header Analyzer",
+      "url": "https://mha.azurewebsites.net/",
+      "fed": "the same header block, pasted into the page's own textarea",
+      "accepts": "a pasted header",
+      "verdicts": [
+        {
+          "check": "the authentication results",
+          "printed": "every field in a numbered list, including both Authentication-Results lines and the full DKIM-Signature, with a hop table and per-hop delays",
+          "comparable": true
+        },
+        {
+          "check": "alignment",
+          "printed": "nothing; the recorded dkim=pass for gappssmtp.com sits beside a From of bernardobotella.com with no comment",
+          "comparable": true
+        },
+        {
+          "check": "DMARC policy of the From domain",
+          "printed": "nothing",
+          "comparable": true
+        }
+      ],
+      "notes": "A header reader: it lays the fields out in order and computes the delays. It is the one that shows the evidence and leaves the reading to you."
+    },
+    {
+      "name": "EasyDMARC Email Header Analyzer",
+      "url": "https://easydmarc.com/tools/email-header-analyzer",
+      "fed": "nothing: it does not accept a pasted header",
+      "accepts": "a generated mailbox to send the message to, or an .eml upload",
+      "verdicts": [],
+      "notes": "Attempted and excluded, not compared. Giving it the same input the same way is not possible, and sending it mail would be a different test."
+    }
+  ],
+  "what_this_supports": "Of the three tools that accepted a pasted header, one printed the policy in force and the alignment flags without saying what they mean together, and two printed neither the policy nor an alignment verdict. None of the three put the recorded pass, the signing domain, the visible sender and the policy in one place with a reason. The claim is about these three on this message; it is not a claim about every free checker, and MXToolbox is the counter-example to any version of it that says otherwise."
+}

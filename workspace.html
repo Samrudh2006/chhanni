@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chhanni workspace - what an email's authentication result is worth</title>
+<meta name="description" content="Paste an email's headers and read what its authentication result actually covers: which headers the signature signs, whether the signing domain matches the sender, and what policy is in force.">
+<link rel="stylesheet" href="workspace.css?v=1fa86320">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23f2f0f6'/%3E%3Cpath d='M6 10h20M6 16h20M6 22h20' stroke='%231b1725' stroke-width='2'/%3E%3Cpath d='M6 16h20' stroke='%237a1f4b' stroke-width='2.6'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="strip">
+  <a class="mark" href="./">chhanni</a>
+  <span class="strip-note">read an email's authentication result for what it is worth</span>
+  <nav class="strip-nav">
+    <a href="./">the page</a>
+    <a href="FACTS.md">facts</a>
+    <a href="https://github.com/Samrudh2006/chhanni">github</a>
+  </nav>
+</header>
+
+<main class="desk">
+
+  <section class="letter">
+    <div class="letter-head">
+      <h1>Paste the headers</h1>
+      <p class="hint">
+        In Gmail open the message, choose <em>Show original</em>, and copy everything down to the blank line before
+        the body. In Outlook it is <em>View &gt; View message source</em>. The body is not needed and is not wanted:
+        nothing here is uploaded, and the analysis runs in this tab.
+      </p>
+    </div>
+
+    <div class="controls">
+      <div class="presets">
+        <span class="label">or load a real one from the pinned corpus</span>
+        <button class="chip" type="button" data-preset="misaligned">the gappssmtp message</button>
+        <button class="chip" type="button" data-preset="none">a gmail sender, p=none</button>
+        <button class="chip" type="button" data-preset="enforced">an apache.org sender, quarantine</button>
+      </div>
+      <textarea id="headers" spellcheck="false" rows="16" placeholder="Return-Path: &lt;...&gt;&#10;Received: from ...&#10;Authentication-Results: ...&#10;DKIM-Signature: v=1; a=rsa-sha256; d=...; h=from:to:subject;&#10;From: ...&#10;"></textarea>
+      <div class="actions">
+        <button class="run" id="run" type="button">read it</button>
+        <button class="clear" id="clear" type="button">clear</button>
+        <span class="timing" id="timing"></span>
+      </div>
+      <p class="status" id="status">nothing loaded yet</p>
+    </div>
+  </section>
+
+  <section class="verdict" id="verdict" aria-live="polite">
+    <p class="empty">The reading appears here: the verdict, what it covers, what is enforcing it, and the evidence for each line.</p>
+  </section>
+
+  <section class="history">
+    <h2>Your readings</h2>
+    <p class="hint">Each run stays here until the tab closes. Click one to put it back in the verdict panel.</p>
+    <div id="history"></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>
+    chhanni reads headers, not mail bodies, and it does not verify the signature's cryptography: a pasted header has no
+    body to hash, so what is checked is what the signature claims to cover and whether the domain's policy enforces
+    anything. Every policy it consults comes from <a href="data/dmarc-policies.json">data/dmarc-policies.json</a>, which
+    <code>policies.py</code> built with one DNS-over-HTTPS query per domain at
+    <code>2026-12-29T03:49Z</code>; a policy can change after that, and the file says when it was read.
+  </p>
+</footer>
+
+<script src="engine.js?v=ad4086f1"></script>
+<script src="workspace.js?v=2f173d9b"></script>
+</body>
+</html>
