@@ -347,7 +347,9 @@ def analyse(headers, policies=None):
     if worst is not None and worst >= 60:
         findings.append({
             "id": "slow-hop", "severity": "low",
-            "what": "a hop took " + str(worst) + " minutes",
+            # worst is in seconds since the canonical form carries seconds; the
+            # sentence a reader sees is minutes, rounded the same way the browser rounds it
+            "what": "a hop took %d seconds" % worst,
             "why": "long queues are ordinary, but a delay of hours between the first and last hop is worth a look "
                    "when the message is unexpected",
         })
@@ -502,7 +504,7 @@ def canonical_message(result):
         "spf_lookups": spf.get("lookups"),
         "hops": result["hops"],
         "worst_hop_seconds": result.get("worst_hop_seconds"),
-        "findings": [f["id"] for f in result["findings"]],
+        "findings": [[f["id"], f.get("what")] for f in result["findings"]],
         "signatures": [[s["domain"], s["algorithm"], 1 if s["covers_from"] else 0, s["length_limit"] or ""]
                        for s in result["signatures"]],
         "verdicts": [[v["method"], v["result"], v["domain"]] for v in result["verdicts"]],

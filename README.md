@@ -2,7 +2,7 @@
 
 **A pass is not a verdict. chhanni reads what an email's authentication result actually covers.**
 
-2,328 messages · 12 public lists · 2,299 signatures · 22 misaligned passes · 3 free checkers compared · 2 engines that agree
+2,328 messages · 11 public lists · 2,299 signatures · 22 misaligned passes · 3 free checkers compared · 2 engines that agree
 
 [Use it now](https://samrudh2006.github.io/chhanni/workspace.html) · [The page](https://samrudh2006.github.io/chhanni/) · [FACTS](FACTS.md)
 
@@ -97,7 +97,7 @@ pinned corpus (24,268,412 bytes of mbox, sha256 recorded per list).
 | number | value | method |
 | --- | --- | --- |
 | messages | 2,328 | every message in the corpus, headers only |
-| lists | 12 | `widen.py`'s attempt log; one empty, one timed out |
+| lists | 11 | lists with mail in the corpus; the attempt log records 12 attempts, one empty and one timed out |
 | record `dkim=pass` | 907 | `Authentication-Results` says pass for DKIM |
 | signature covers From | 2,299 of 2,299 | the `h=` tag includes `from` |
 | aligned with the sender | 2,277 | `d=` shares the last two labels with the From domain |
@@ -120,7 +120,7 @@ pinned corpus (24,268,412 bytes of mbox, sha256 recorded per list).
   checked is what the signature claims to cover, not whether the maths holds.
 - It does not do alignment the way DMARC does: the comparison is the last two labels, not a
   public-suffix lookup.
-- It does not describe the internet. It describes 2,328 messages from twelve Apache lists, and
+- It does not describe the internet. It describes 2,328 messages from eleven Apache lists, and
   every number on the page carries that scope.
 - The `h=`-omits-From case occurs zero times in this corpus. A mailing-list archive cannot contain
   it, and the page says so rather than implying the check found nothing to find.

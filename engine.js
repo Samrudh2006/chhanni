@@ -156,14 +156,28 @@ function analyseHeaders(h, policies) {
   var passing = dkimVerdicts.filter(function (v) { return v.result === "pass"; });
 
   if (!verdicts.length) {
-    findings.push({ id: "no-verdict", severity: "high" });
+    findings.push({ id: "no-verdict", severity: "high",
+      what: "no Authentication-Results header at all",
+      why: "nothing in this message records whether the receiver checked the sender, so any claim about it is a guess" });
   }
   if (passing.length && signatures.length && !signatures.some(function (s) { return s.covers_from; })) {
-    findings.push({ id: "pass-without-from", severity: "high" });
+    findings.push({ id: "pass-without-from", severity: "high",
+      what: "dkim=pass, but no signature covers the From header",
+      why: "the signature is valid over whatever its h= tag names; with From absent a forwarder or a " +
+           "rewriting gateway can change the visible sender and the signature still verifies",
+      evidence: signatures.slice(0, 3).map(function (s) {
+        return "d=" + s.domain + " h=" + s.signed_headers.slice(0, 6).join(":");
+      }).join("; ") });
   }
   signatures.forEach(function (s) {
-    if (s.length_limit) findings.push({ id: "length-limit", severity: "medium" });
-    if (s.algorithm.indexOf("sha1") !== -1) findings.push({ id: "weak-hash", severity: "medium" });
+    if (s.length_limit) findings.push({ id: "length-limit", severity: "medium",
+      what: "signature has l=" + s.length_limit,
+      why: "l= signs only the first N bytes of the body, so anything appended after that is unsigned " +
+           "and the signature still passes" });
+    if (s.algorithm.indexOf("sha1") !== -1) findings.push({ id: "weak-hash", severity: "medium",
+      what: "signature uses " + s.algorithm,
+      why: "SHA-1 in DKIM is deprecated; a collision is not practical for most attackers but a " +
+           "receiver is entitled to treat this signature as worth less" });
   });
 
   var dkimDomains = {};
@@ -172,10 +186,16 @@ function analyseHeaders(h, policies) {
     return orgDomain(d) === orgDomain(fromDomain);
   });
   if (passing.length && fromDomain && Object.keys(dkimDomains).length && !aligned) {
-    findings.push({ id: "misaligned", severity: "high" });
+    findings.push({ id: "misaligned", severity: "high",
+      what: "dkim=pass for " + Object.keys(dkimDomains).sort().join(", ") + " but From is " + fromDomain,
+      why: "a valid signature for another domain authenticates that domain, not the one the reader sees; " +
+           "DMARC alignment is what turns a pass into a claim about the sender" });
   }
   if (spfVerdicts.length && fromDomain && returnPath && orgDomain(returnPath) !== orgDomain(fromDomain)) {
-    findings.push({ id: "spf-misaligned", severity: "medium" });
+    findings.push({ id: "spf-misaligned", severity: "medium",
+      what: "envelope is " + returnPath + ", From is " + fromDomain,
+      why: "SPF authenticates the envelope, so a pass here does not vouch for the visible sender unless " +
+           "the two domains align" });
   }
 
   var entry = policies[fromDomain] || {};
@@ -183,19 +203,36 @@ function analyseHeaders(h, policies) {
   var spfInfo = entry.spf || {};
   var dmarc = dmarcInfo.policy || null;
   if (!entry || !Object.keys(entry).length) {
-    findings.push({ id: "no-policy", severity: "medium" });
+    findings.push({ id: "no-policy", severity: "medium",
+      what: "no DMARC policy known for " + (fromDomain || "the From domain"),
+      why: "without a policy, a failing message has no instruction to act on: the receiver may deliver it anyway" });
   } else if (dmarc === "none") {
-    findings.push({ id: "policy-none", severity: "high" });
+    findings.push({ id: "policy-none", severity: "high",
+      what: "DMARC for " + fromDomain + " is p=none",
+      why: "p=none asks receivers to report and to deliver anyway, so every pass in this message is advisory: " +
+           "a forged message from this domain is not blocked by DMARC" });
   }
-  if (dmarcInfo.subdomain_policy === "none") findings.push({ id: "subdomain-none", severity: "medium" });
-  if (dmarcInfo.pct != null && String(dmarcInfo.pct) !== "100") findings.push({ id: "partial-pct", severity: "medium" });
+  if (dmarcInfo.subdomain_policy === "none") findings.push({ id: "subdomain-none", severity: "medium",
+    what: "sp=none: subdomains of " + fromDomain + " are not enforced",
+    why: "the parent policy does not cover subdomains here, so mail from a subdomain is unprotected" });
+  if (dmarcInfo.pct != null && String(dmarcInfo.pct) !== "100") findings.push({ id: "partial-pct", severity: "medium",
+    what: "pct=" + String(dmarcInfo.pct) + ": the policy applies to only part of the mail",
+    why: "a pct below 100 leaves a share of failing messages to be delivered" });
 
-  if (spfInfo.lookups != null && spfInfo.lookups > 10) findings.push({ id: "spf-budget", severity: "high" });
-  else if (spfInfo.lookups === 10) findings.push({ id: "spf-budget-edge", severity: "medium" });
+  if (spfInfo.lookups != null && spfInfo.lookups > 10) findings.push({ id: "spf-budget", severity: "high",
+    what: "the SPF record costs " + spfInfo.lookups + " DNS lookups",
+    why: "RFC 7208 4.6.4 makes more than 10 a permanent error, so receivers are entitled to fail the " +
+         "message without evaluating it" });
+  else if (spfInfo.lookups === 10) findings.push({ id: "spf-budget-edge", severity: "medium",
+    what: "the SPF record sits exactly on the 10-lookup limit",
+    why: "one more include on this record and every receiver that enforces the limit starts failing it" });
 
   var worst = chain.delays.length ? Math.max.apply(null, chain.delays) : null;
   var worstSeconds = worst;
-  if (worst !== null && worst >= 60) findings.push({ id: "slow-hop", severity: "low" });
+  if (worst !== null && worst >= 60) findings.push({ id: "slow-hop", severity: "low",
+    what: "a hop took " + worst + " seconds",
+    why: "long queues are ordinary, but a delay of hours between the first and last hop is worth a look " +
+         "when the message is unexpected" });
 
   var rank = { high: 0, medium: 1, low: 2 };
   // rank[severity] is 0 for high, and 0 is falsy in JavaScript: a || here would
@@ -257,7 +294,7 @@ function canonicalMessage(result) {
     spf_lookups: result.policy.spf && result.policy.spf.lookups != null ? result.policy.spf.lookups : null,
     hops: result.hops,
     worst_hop_seconds: result.worst_hop_seconds == null ? null : result.worst_hop_seconds,
-    findings: result.findings.map(function (f) { return f.id; }),
+    findings: result.findings.map(function (f) { return [f.id, f.what || null]; }),
     signatures: result.signatures.map(function (s) {
       return [s.domain, s.algorithm, s.covers_from ? 1 : 0, s.length_limit || ""];
     }),

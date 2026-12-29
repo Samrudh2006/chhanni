@@ -9,12 +9,12 @@ the defect.
 
 Apache's public list archive serves any list's mbox at `lists.apache.org/api/mbox.lua` with no
 key and no account. `widen.py` fetches one list per attempt, each with its own timeout, and
-records what every attempt did. Twelve lists are in the corpus.
+records what every attempt did. Eleven lists carry mail in the corpus; the attempt log records twelve attempts, one of which returned nothing and one of which timed out.
 
 | | |
 | --- | --- |
 | messages | 2,328 |
-| lists | 12 |
+| lists | 11 |
 | mbox bytes | 24,268,412 |
 | headers kept | DKIM-Signature, From, Return-Path, Received, Message-ID, Date, Subject, ARC-*, Authentication-Results, List-Id, To, Reply-To, Delivered-To, MIME headers |
 | bodies | dropped, not stored |
@@ -161,5 +161,5 @@ values, instead of only reporting that the hashes disagree.
   checked is what the signature claims to cover, not whether the maths holds.
 - It does not do alignment the way DMARC does. The comparison is the last two labels, not a
   public-suffix lookup, and the page says so wherever alignment appears.
-- It does not describe the internet. It describes 2,328 messages from twelve Apache lists, and
+- It does not describe the internet. It describes 2,328 messages from eleven Apache lists, and
   every number on the page carries that scope.

@@ -31,8 +31,17 @@ def main(argv=None):
     for path in paths:
         with open(path, encoding="utf-8") as fh:
             part = json.load(fh)
-        sources.extend(part.get("sources") or [part.get("source")])
-        digests.extend(part.get("mbox_sha256") or [])
+        # One digest per source, paired with it. An earlier version extended the
+        # digest list straight from every part file it found, so the corpus ended
+        # up claiming 75 pinned mboxes for 12 sources - a claim that was literally
+        # false, because some of those parts were leftovers from earlier fetches.
+        for i, source in enumerate(part.get("sources") or [part.get("source")]):
+            sha = (part.get("mbox_sha256") or [None])[i] if i < len(part.get("mbox_sha256") or []) else None
+            if source in sources:
+                continue
+            sources.append(source)
+            if sha:
+                digests.append(sha)
         total_bytes += part.get("mbox_bytes", 0)
         fetched.append(part.get("fetched"))
         messages.extend(part["messages"])
@@ -42,6 +51,7 @@ def main(argv=None):
         "sources": sources,
         "fetched": max(f for f in fetched if f) if fetched else "",
         "mbox_sha256": digests,
+        "digests_match_sources": len(digests) == len(sources),
         "mbox_bytes": total_bytes,
         "messages": messages,
     }
