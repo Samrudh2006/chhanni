@@ -95,6 +95,18 @@ def mode_worktree(path: str) -> str:
     return "100755" if os.access(full, os.X_OK) else "100644"
 
 
+def index_blob(path: str) -> str | None:
+    """The blob hash the index holds for this path, or None when it holds no entry.
+
+    This is the bytes a commit would actually carry. It is not the same question as
+    "is this path staged", and the difference is the whole point of comparing it to
+    the working tree: a file can be staged and then edited again, and the commit then
+    ships the older bytes while every other check passes.
+    """
+    out = git("ls-files", "-s", "--", path).split()
+    return out[1] if len(out) >= 2 else None
+
+
 def staged_deletion(path: str) -> bool:
     """A file HEAD has, the index has dropped, and the working tree no longer carries.
 
@@ -211,6 +223,15 @@ def main(argv: list[str] | None = None) -> int:
             continue
         head = at_head(path)
         working = blob(path)
+        # The index is what the commit carries. When it holds different bytes from the
+        # working tree, the commit ships the older version - the failure this guard
+        # exists for, one level in, and invisible to every other check here.
+        staged_blob = index_blob(path)
+        if staged_blob is not None and working is not None and staged_blob != working:
+            problems.append(
+                "%s is staged with %s but the working tree now holds %s: run git add %s"
+                % (path, staged_blob[:12], working[:12], path))
+            continue
         if head is None:
             # A new file has no HEAD blob to differ from; it is either staged or it is not.
             if not staged(path):
