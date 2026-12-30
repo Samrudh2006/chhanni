@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>chhanni workspace - what an email's authentication result is worth</title>
 <meta name="description" content="Paste an email's headers and read what its authentication result actually covers: which headers the signature signs, whether the signing domain matches the sender, and what policy is in force.">
-<link rel="stylesheet" href="workspace.css?v=1fa86320">
+<link rel="stylesheet" href="workspace.css?v=c1ea7d9e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='2' fill='%23f2f0f6'/%3E%3Cpath d='M6 10h20M6 16h20M6 22h20' stroke='%231b1725' stroke-width='2'/%3E%3Cpath d='M6 16h20' stroke='%237a1f4b' stroke-width='2.6'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -38,7 +38,9 @@
         <button class="chip" type="button" data-preset="misaligned">the gappssmtp message</button>
         <button class="chip" type="button" data-preset="none">a gmail sender, p=none</button>
         <button class="chip" type="button" data-preset="enforced">an apache.org sender, quarantine</button>
+        <button class="chip chip-synthetic" type="button" data-preset="forged">a forged block, From outside the signature</button>
       </div>
+      <p class="note" id="preset-why"></p>
       <textarea id="headers" spellcheck="false" rows="16" placeholder="Return-Path: &lt;...&gt;&#10;Received: from ...&#10;Authentication-Results: ...&#10;DKIM-Signature: v=1; a=rsa-sha256; d=...; h=from:to:subject;&#10;From: ...&#10;"></textarea>
       <div class="actions">
         <button class="run" id="run" type="button">read it</button>
@@ -72,6 +74,6 @@
 </footer>
 
 <script src="engine.js?v=e6b7f829"></script>
-<script src="workspace.js?v=4d7c2e6c"></script>
+<script src="workspace.js?v=e261c5ac"></script>
 </body>
 </html>

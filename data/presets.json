@@ -51,6 +51,24 @@
     "findings": [],
     "headline": "passes, with the caveats listed"
    }
+  },
+  "forged": {
+   "label": "a forged block, From outside the signature",
+   "headers": "Return-Path: <bounce@mailer.example.net>\nReceived: from mailer.example.net (mailer.example.net [203.0.113.9]) by mx.example.org (Postfix) with ESMTPS id ABC123; Tue, 30 Dec 2026 08:00:05 +0000 (UTC)\nAuthentication-Results: mx.example.org; dkim=pass header.d=mailer.example.net; spf=pass smtp.mailfrom=mailer.example.net\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mailer.example.net; s=sel1; h=to:subject:date:message-id:mime-version; bh=abc123; b=def456\nFrom: \"Accounts\" <accounts@bank.example.com>\nTo: someone@example.org\nSubject: Your statement is ready\nDate: Tue, 30 Dec 2026 08:00:00 +0000\nMessage-ID: <forged-1@mailer.example.net>\n",
+   "synthetic": true,
+   "why": "Synthetic, not corpus: d=mailer.example.net signs only to, subject, date, message-id and mime-version, while From is bank.example.com. No message in the pinned Apache corpus can show this, because those lists are signed by their own domain; the h= check exists for mail that is not.",
+   "fingerprint": "00a664111e475be4b00331cf1a37e877cdb9d8f94c5907a16a578e6e2c0bbd5d",
+   "expected": {
+    "from_domain": "bank.example.com",
+    "policy": null,
+    "findings": [
+     "pass-without-from",
+     "misaligned",
+     "spf-misaligned",
+     "no-policy"
+    ],
+    "headline": "passes, and the pass does not mean what it looks like"
+   }
   }
  }
 }

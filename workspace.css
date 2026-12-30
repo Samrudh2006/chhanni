@@ -162,3 +162,5 @@ table.t td.num { text-align: right; font-family: var(--mono); }
   .foot { padding: 0 16px 40px; }
   .grid2 { grid-template-columns: 1fr; }
 }
+
+.chip-synthetic{border-style:dashed;border-color:var(--plum,#6b2b45)}

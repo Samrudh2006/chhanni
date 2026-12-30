@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""gen_presets.py - the three example messages the workspace offers.
+"""gen_presets.py - the four example messages the workspace offers.
 
 They are real messages from the pinned corpus, not typed examples, and each one
 shows a different reading:
@@ -8,6 +8,9 @@ shows a different reading:
               own domain publishes no DMARC at all
   none        a consumer mailbox whose domain publishes p=none
   enforced    an apache.org sender whose domain publishes quarantine
+  forged      NOT from the corpus: a header block built to make the h= check fire,
+              because no message in a twelve-list Apache corpus can. It is labelled
+              synthetic on the page and says why.
 
 Only headers are kept, in the order a mail client prints them, so the file is the
 text a visitor would paste.
@@ -85,6 +88,31 @@ def main():
         print("%-11s %-30s policy=%-10s findings=%s" % (name, result["from_domain"],
                                                         (result["policy"] or {}).get("policy"),
                                                         ",".join(f["id"] for f in result["findings"])))
+
+    forged = os.path.join(HERE, "data", "forged-headers.txt")
+    if os.path.exists(forged):
+        text = open(forged, encoding="utf-8").read()
+        result = chhanni.analyse(chhanni.parse_header_text(text), chhanni.load_policies())
+        out["presets"]["forged"] = {
+            "label": "a forged block, From outside the signature",
+            "headers": text,
+            "synthetic": True,
+            "why": ("Synthetic, not corpus: d=mailer.example.net signs only to, subject, date, "
+                    "message-id and mime-version, while From is bank.example.com. No message in the "
+                    "pinned Apache corpus can show this, because those lists are signed by their own "
+                    "domain; the h= check exists for mail that is not."),
+            "fingerprint": hashlib.sha256(
+                json.dumps(chhanni.canonical_message(result), sort_keys=True, separators=(",", ":"))
+                .encode("utf-8")).hexdigest(),
+            "expected": {
+                "from_domain": result["from_domain"],
+                "policy": (result["policy"] or {}).get("policy"),
+                "findings": [f["id"] for f in result["findings"]],
+                "headline": result["headline"],
+            },
+        }
+        print("%-11s %-30s findings=%s" % ("forged", result["from_domain"],
+                                           ",".join(f["id"] for f in result["findings"])))
 
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1)

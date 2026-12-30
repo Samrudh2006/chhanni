@@ -168,9 +168,11 @@
       var name = btn.dataset.preset;
       var preset = presets[name];
       if (!preset) { return; }
+      var why = document.getElementById("preset-why");
+      if (why) { why.textContent = preset.synthetic ? preset.why : ""; }
       document.getElementById("headers").value = preset.headers;
-      setStatus(preset.label + " loaded", false);
-      read(preset.label);
+      setStatus(preset.label + (preset.synthetic ? " loaded (synthetic)" : " loaded"), false);
+      read(preset.synthetic ? preset.label + " · synthetic" : preset.label);
     });
   });
 
