@@ -113,6 +113,7 @@ pinned corpus (24,268,412 bytes of mbox, sha256 recorded per list).
 | `measure.py` determinism | the report builds twice to the same numbers | 2 runs |
 | `hunt.py` | the cases the tool claims to catch, counted | 6 case types |
 | `chhanni.py selftest` | tag parsing, alignment, A-R parsing, dates | see the file |
+| `scripts/check_tracked_build_outputs.py` | no workflow step writes a path that is in the index | every tracked file, every step |
 
 ## What chhanni does not claim
 

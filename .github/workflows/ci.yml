@@ -19,23 +19,33 @@ jobs:
         with:
           node-version: "20"
 
-      # The page must not be able to claim a number the code does not produce, so
-      # CI rebuilds results/measurement.json and fails when the committed file
-      # differs from what the code writes today.
+      # The page must not be able to claim a number the code does not produce, so CI
+      # rebuilds the report and fails when the committed copy differs from what the
+      # code writes today.
+      #
+      # Two things about how it does that, because both were wrong before. The report
+      # is generated into the runner's scratch directory, never over the tracked copy:
+      # this step used to run `python3 measure.py` in the checkout, so every build
+      # rewrote results/measurement.json and left the worktree dirty. And the
+      # comparison is byte for byte with no field stripped: the report carries no wall
+      # clock (measure.py writes a run's own time and duration to <report>-run.json,
+      # which is not tracked), so there is nothing in it that a fresh run may differ
+      # by. The old step popped "measurement" out of both sides, which hid the rewrite
+      # it was supposed to catch.
       - name: the committed results are what the code produces
         run: |
-          cp results/measurement.json /tmp/committed.json
-          python3 measure.py
-          python3 - <<'PY'
-          import json
-          a = json.load(open('/tmp/committed.json'))
-          b = json.load(open('results/measurement.json'))
-          for doc in (a, b):
-              doc.pop('measurement', None)
-          if json.dumps(a, sort_keys=True) != json.dumps(b, sort_keys=True):
-              raise SystemExit('results/measurement.json is out of date: run python3 measure.py and commit it')
-          print('results/measurement.json matches the code')
-          PY
+          python3 measure.py --out "$RUNNER_TEMP/measurement.json"
+          if ! cmp -s results/measurement.json "$RUNNER_TEMP/measurement.json"; then
+            diff -u results/measurement.json "$RUNNER_TEMP/measurement.json" || true
+            echo "results/measurement.json is out of date: run python3 measure.py and commit it" >&2
+            exit 1
+          fi
+          echo "results/measurement.json is byte for byte what the code produces"
+
+      # The rule behind the step above, so the next one is caught rather than noticed:
+      # no step in these workflows may write a path that is in the index.
+      - name: no CI step writes a tracked path
+        run: python3 scripts/check_tracked_build_outputs.py
 
       - name: the two engines agree, message by message
         run: python3 engine_check.py

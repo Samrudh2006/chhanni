@@ -3,3 +3,8 @@
 # cache skipped a restored file, which reports a clean tree and ships yesterday's
 # bytes.
 python3 scripts/check_staged.py --intends-all || exit 1
+
+# And the other way round: a workflow step that writes a tracked path is a build that
+# leaves the worktree dirty, which is how results/measurement.json came to be restamped
+# on every run. This reads the index and the workflows, so it can run here.
+python3 scripts/check_tracked_build_outputs.py || exit 1

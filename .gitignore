@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 /tmp/
 parts/part-*.json
+results/measurement-run.json

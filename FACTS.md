@@ -155,6 +155,35 @@ Getting them to agree found three defects, all in my own code:
 `engine_check.py` now diffs message by message and prints the first five that differ, with both
 values, instead of only reporting that the hashes disagree.
 
+## The report is reproducible, and the build does not write it
+
+`results/measurement.json` is tracked, because the page fetches it at runtime - there is no build
+step between the repository and the page - and its `report_sha256`, engine hash and file pins are
+the provenance a reader checks a number against. What it must not be is a file the build rewrites.
+It used to be: a CI step ran `python3 measure.py` inside the checkout, so every run restamped the
+file, left the worktree dirty, and a comparison that popped the stamp out of both sides still
+passed. The rewrite was invisible to the check that existed to catch exactly that.
+
+Two things fixed it. The report now carries no wall clock, so a run reproduces it byte for byte; a
+run's own time and duration are written beside it, as `<report>-run.json`, which is not tracked.
+And the check generates the report outside the checkout and compares it whole, with nothing
+stripped:
+
+```
+python3 measure.py --out /tmp/measurement.json    # writes /tmp/measurement.json and /tmp/measurement-run.json
+cmp results/measurement.json /tmp/measurement.json
+python3 scripts/check_tracked_build_outputs.py    # no workflow step writes a path in the index
+```
+
+`scripts/check_tracked_build_outputs.py` is the rule behind that fix rather than the fix's
+description: it reads the index and every step in `.github/workflows`, works out which paths each
+step writes - an explicit `--out`, a shell redirection, the destination of `cp`, or the default
+output of a known build or install command - and fails when one of them is tracked, naming the
+workflow, job, step and command. It prints how many tracked files it examined, and it fails rather
+than passes when that number is zero. Proved in the failing direction on the workflow as it was:
+reverting the measure step to `python3 measure.py` makes it name that step and
+`results/measurement.json`.
+
 ## What chhanni does not claim
 
 - It does not verify a signature's cryptography. A pasted header has no body to hash, so what is
