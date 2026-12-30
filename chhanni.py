@@ -303,7 +303,7 @@ def analyse(headers, policies=None):
         findings.append({
             "id": "no-policy", "severity": "medium",
             "what": "no DMARC policy known for " + (from_domain or "the From domain"),
-            "why": "without a policy, a failing message has no instruction to act on: the receiver may deliver it anyway",
+            "why": "this domain is not in the policy file and the page queried no DNS for it, so whether a policy exists is unknown here; a domain with none gives a receiver no instruction to act on a failing message",
         })
     elif dmarc == "none":
         findings.append({

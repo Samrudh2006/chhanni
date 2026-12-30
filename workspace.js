@@ -33,7 +33,7 @@
     var pass = r.aligned;
     return kv("signing domain", esc(r.signatures.map(function (s) { return s.domain || "(none)"; }).join(", ") || "no signature"), true) +
       kv("visible sender", esc(r.from_domain || "(none)"), true, pass ? "v-pass" : "v-bad") +
-      kv("policy in force", esc(r.policy.policy || (r.policy.checked ? "no DMARC record" : "not looked up")), true,
+      kv("policy in force", esc(r.policy.policy || (r.policy.checked ? "no DMARC record" : "not in the policy file")), true,
          r.policy.policy === "none" || !r.policy.policy ? "v-bad" : "v-pass") +
       kv("signature covers From", r.signatures.length
          ? (r.signatures.some(function (s) { return s.covers_from; }) ? "yes" : "no")

@@ -249,12 +249,12 @@
     "what_this_supports": "Of the three tools that accepted a pasted header, one printed the policy in force and the alignment flags without saying what they mean together, and two printed neither the policy nor an alignment verdict. None of the three put the recorded pass, the signing domain, the visible sender and the policy in one place with a reason. The claim is about these three on this message; it is not a claim about every free checker, and MXToolbox is the counter-example to any version of it that says otherwise."
   },
   "measurement": {
-    "generated": "2026-12-29T05:55:20Z",
+    "generated": "2026-12-30T03:54:42Z",
     "determinism": {
       "runs": 2,
       "identical": true
     },
-    "elapsed_s": 1.02
+    "elapsed_s": 1.29
   },
   "files": {
     "corpus_sha256": "28cf05376a9cbb9804808a78d8cf1a7f5be0d57a260e64db75ed6ad1a10ea9d0",
