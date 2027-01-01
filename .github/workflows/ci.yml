@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
 
 jobs:
   check:
@@ -80,3 +83,13 @@ jobs:
         run: |
           node tools/build_reader_check.js --page index.html --record build.json
           node tools/build_reader_check.js --page workspace.html --record build.json
+
+      # The deployed-site guard runs after a deploy, not before one: it fetches the live
+      # site, so on the push that adds a file it can only fail - the deploy that serves the
+      # file has not landed yet. A gate that refuses the landing it exists to allow is the
+      # same defect as a build record that cannot describe its own commit, so this is a
+      # manual and nightly step, and the local form is
+      #   python3 tools/check_served_files.py --base http://127.0.0.1:8000/
+      - name: the deployed site serves every file the page fetches
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+        run: python3 tools/check_served_files.py
