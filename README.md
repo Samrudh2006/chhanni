@@ -75,19 +75,28 @@ index.html + app.js          workspace.html + workspace.js
 ```bash
 git clone https://github.com/Samrudh2006/chhanni && cd chhanni
 
+python3 chhanni.py read FILE     # one message's headers, from the command line
+python3 measure.py               # the numbers on the page -> results/measurement.json
+python3 engine_check.py          # Python engine vs browser engine, message by message
+python3 chhanni.py selftest      # the parser cases
+python3 hunt.py                  # the counter-example hunt
+
 python3 widen.py                 # fetch the corpus, one list per attempt, resumably
 python3 widen.py --status        # what every attempt did
 python3 merge.py "parts/part-*.json" --out data/corpus.json
 python3 policies.py              # DMARC and SPF for every sender domain, over DoH
-python3 measure.py               # the numbers on the page -> results/measurement.json
-python3 hunt.py                  # the counter-example hunt
-python3 engine_check.py          # Python engine vs browser engine, message by message
-python3 chhanni.py read FILE     # one message's headers, from the command line
 python3 gen_presets.py           # rebuild the three example messages
 ```
 
 Python 3.9+ and the standard library only. Every source is free: Apache's public list archive and
 Cloudflare's public DNS-over-HTTPS resolver. No key, no account, no paid plan.
+
+The first five commands run against the corpus committed in `data/corpus.json`, so they work in a
+fresh clone with no network at all; `measure.py` reproduces the committed `results/measurement.json`
+byte for byte. The last five are the ones that go out to the network: `widen.py` fetches the lists,
+`policies.py` asks Cloudflare's resolver, `merge.py` and `gen_presets.py` rebuild files from what
+those fetched. Nothing here needs a key, an account or a paid plan, and the two failures in the
+attempt log (one list empty, one timed out) are recorded rather than retried into silence.
 
 ## Measured
 
