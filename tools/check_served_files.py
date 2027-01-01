@@ -9,22 +9,27 @@ check proved the page rendered; neither could prove the server hands the file ov
 So this fetches. It reads the paths the page asks for at load, GETs each from the deployed site
 with a cache-buster, and requires a 200 with a body.
 
-Two hosting facts this reads, both measured across the fleet and both worth knowing before a 404
-is blamed on a page:
+The only thing that settles whether a file is served is fetching it from the deployed URL. Every
+explanation about why it might not be has been wrong at least once today, so this file offers
+explanations only where a measurement supports one, and names the alternatives where it does not.
 
-  * GitHub Pages does not serve a path with a segment starting with `_` while Jekyll is
-    processing the site, and a `.nojekyll` at the root stops that. Measured: 5 repositories of 5
-    with `.nojekyll` serve every underscored path they have (loghawk's four __init__.py,
-    soc-suite's, PhishScope's engine/__init__.py, chainfish's, vajra's two, and gumpu's
-    _techniques.json at 13:56); 2 of 2 without it serve none (ioctrace, beaconhunter). The rest
-    have no underscored path, so they are silent rather than contrary. gumpu's path answering 200
-    and then 404 two minutes later was the rename landing between the two readings, not a rule
-    changing. `.nojekyll` itself is served when present - 200 on ten sites - so this is not a
-    dotfile-exclusion story, which is a different and wrong explanation that has been given.
+Two hosting facts, and the first is conditional:
+
+  * Whether GitHub Pages serves a path with an underscore segment depends on how the site is
+    deployed. A site built from a branch with Jekyll does not serve it unless `.nojekyll` is at
+    the root: measured, 5 of 5 repositories with `.nojekyll` serve every underscored path they
+    have, and 2 of 2 without serve none. A site deployed from an Actions artifact serves the
+    files as uploaded and the exclusion does not apply: PhishScope's engine/__init__.py answers
+    200 with no `.nojekyll` in the tree, and its deploy run has Checkout, Upload artifact,
+    Deploy and no "Build with Jekyll" step. The presence of that step is the test. `.nojekyll`
+    itself is served when present - 200 on ten sites - so this is not a dotfile-exclusion story.
   * Some repositories publish a subdirectory as the site root: PhishScope and chainfish publish
     from docs/, so docs/engine/__init__.py is served at /engine/__init__.py and the repository
     path answers 404. Both effects are real and they overlap, so one 404 tells you nothing until
-    you know the publish root.
+    you know the publish root and the deploy path.
+
+gumpu's path answering 200 and then 404 two minutes later is best explained by deploy ordering -
+the rename landing between two readings - which was always the likelier explanation.
 
 So the underscore is not a failure on its own - a page with no underscored path does not need the
 file - it is the explanation attached to a 404 the guard has already found.
@@ -246,9 +251,10 @@ def main() -> int:
         except urllib.error.HTTPError as error:
             why = ""
             if error.code == 404 and any(part.startswith("_") for part in path.split("/")) and not nojekyll:
-                why = (" - this is the Jekyll underscore rule: a path with an underscore segment is "
-                       "not served while Jekyll processes the site, and a .nojekyll at the root "
-                       "stops it")
+                why = (" - an underscore segment is not served on every Pages site: either this "
+                       "site is built with Jekyll and needs a .nojekyll at the root, or the file is "
+                       "not in the deployed artifact. Check the deploy run for a \"Build with "
+                       "Jekyll\" step before reading this as the underscore rule")
             problems.append("%s answers %d at %s%s" % (path, error.code, base, why))
             continue
         except (urllib.error.URLError, OSError) as error:
