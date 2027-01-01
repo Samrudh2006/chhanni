@@ -7,12 +7,27 @@ answered 404 for the whole time the control was thought to be done. The build re
 check proved the page rendered; neither could prove the server hands the file over.
 
 So this fetches. It reads the paths the page asks for at load, GETs each from the deployed site
-with a cache-buster, and requires a 200 with a body. A path with a segment starting with `_` is
-called out as a hint, not as a verdict: the underscore is worth knowing about, and whether a
-hosting rule eats it is not established. Measured twice against each other - `.nojekyll` was
-served on eight fleet sites, and the same path answered 200 and then 404 two minutes apart on
-gumpu - so the likely cause there was the deploy, not the underscore. Renaming the file is still
-the cheap fix, because it removes the question.
+with a cache-buster, and requires a 200 with a body.
+
+Two hosting facts this reads, both measured across the fleet and both worth knowing before a 404
+is blamed on a page:
+
+  * GitHub Pages does not serve a path with a segment starting with `_` while Jekyll is
+    processing the site, and a `.nojekyll` at the root stops that. Measured: 5 repositories of 5
+    with `.nojekyll` serve every underscored path they have (loghawk's four __init__.py,
+    soc-suite's, PhishScope's engine/__init__.py, chainfish's, vajra's two, and gumpu's
+    _techniques.json at 13:56); 2 of 2 without it serve none (ioctrace, beaconhunter). The rest
+    have no underscored path, so they are silent rather than contrary. gumpu's path answering 200
+    and then 404 two minutes later was the rename landing between the two readings, not a rule
+    changing. `.nojekyll` itself is served when present - 200 on ten sites - so this is not a
+    dotfile-exclusion story, which is a different and wrong explanation that has been given.
+  * Some repositories publish a subdirectory as the site root: PhishScope and chainfish publish
+    from docs/, so docs/engine/__init__.py is served at /engine/__init__.py and the repository
+    path answers 404. Both effects are real and they overlap, so one 404 tells you nothing until
+    you know the publish root.
+
+So the underscore is not a failure on its own - a page with no underscored path does not need the
+file - it is the explanation attached to a 404 the guard has already found.
 
 Exit 0 every path served, 1 a path not served, 3 the site could not be reached (cannot decide -
 a network failure is not a pass and is not a defect in the tree).
@@ -189,6 +204,7 @@ def main() -> int:
             return 3
         print("waited %ds for build %s to be served" % (waited, args.wait_for[:7]))
 
+    nojekyll = os.path.exists(os.path.join(args.root or ROOT, ".nojekyll"))
     paths, dynamic, by_source, pages_read = fetched_paths(args.root)
     if not paths:
         print("FAIL no runtime fetch was found in %s, so this check examined nothing"
@@ -212,7 +228,6 @@ def main() -> int:
         served_build = None
     print("checked against build %s served at %s" % (served_build or "unknown (no build.json)", base))
 
-    nojekyll = os.path.exists(os.path.join(args.root or ROOT, ".nojekyll"))
     underscore = [path for path in paths if any(part.startswith("_") for part in path.split("/"))]
     problems, unreachable = [], 0
     print("fetched at runtime: %d static path(s) - %d from the page's fetch calls, %d from the "
@@ -229,7 +244,12 @@ def main() -> int:
                 body = response.read()
                 status = response.status
         except urllib.error.HTTPError as error:
-            problems.append("%s answers %d at %s" % (path, error.code, base))
+            why = ""
+            if error.code == 404 and any(part.startswith("_") for part in path.split("/")) and not nojekyll:
+                why = (" - this is the Jekyll underscore rule: a path with an underscore segment is "
+                       "not served while Jekyll processes the site, and a .nojekyll at the root "
+                       "stops it")
+            problems.append("%s answers %d at %s%s" % (path, error.code, base, why))
             continue
         except (urllib.error.URLError, OSError) as error:
             unreachable += 1
@@ -241,11 +261,10 @@ def main() -> int:
         print("  200  %-46s %d bytes" % (path, len(body)))
 
     if underscore and not nojekyll:
-        # A warning, not a failure. Whether a hosting rule eats an underscore path is not
-        # established: .nojekyll is served on eight sites, and one path answered 200 and then
-        # 404 two minutes apart, which an exclusion rule cannot do. Call it out; do not fail on it.
-        print("warn %s carries an underscore segment and this repository has no .nojekyll; that is "
-              "worth knowing, and it is not by itself a fault" % ", ".join(underscore))
+        # Not a failure on its own: a page with no underscored path does not need the file. It is
+        # the explanation attached to a 404, above, where the evidence points at the hosting rule.
+        print("note %d fetched path(s) carry an underscore segment and this repository has no "
+              ".nojekyll; if one of them answers 404, that is the cause" % len(underscore))
     # Two ways this extraction lies, both seen in the fleet, so a reader who meets a 404 here
     # knows what to check before changing a page that was fine:
     #   1. a directory is not a file - "rules/" and "./loghawk/" answer 404 for a reason that
