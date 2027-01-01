@@ -101,8 +101,27 @@ def fetch_commit(sha):
         return False
 
 
+def is_ancestor(sha):
+    """Is the named commit part of this history? A record naming a commit this branch does
+    not contain describes somebody else's tree."""
+    return subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", sha, "HEAD"],
+                          capture_output=True).returncode == 0
+
+
 def check():
-    """Every listed file must match the named commit's blob, and the disk."""
+    """The record is true when four separate things hold, and each is checked separately.
+
+      1. every listed path exists in the named commit's tree - that is what carrying it means;
+      2. every listed hash matches the file on disk - that is what the site serves;
+      3. the record lists exactly the files this build serves, no more and no less;
+      4. the named commit is an ancestor of HEAD.
+
+    Not blob equality between the disk file and the named commit. That was the earlier rule
+    here, and it is wrong in the case this check exists for: a change committed together with
+    its own record can never match the commit it names, so the gate refuses the very landing it
+    should allow. Measured on a sibling repository: one byte of the page changed, the record
+    regenerated, and the check went red with the record fresh and correct.
+    """
     if not os.path.exists(OUT):
         print("BUILD: there is no build.json in this repository, so nothing names the build "
               "being served and there is nothing to check", file=sys.stderr)
@@ -115,10 +134,18 @@ def check():
             print("fetched commit %s, which this clone did not hold" % doc["commit"][:7])
         else:
             print("BUILD: cannot decide - commit %s is not in this clone and could not be "
-                  "fetched, so the %d blob(s) build.json names could not be compared with it; "
+                  "fetched, so the %d file(s) build.json names could not be compared with it; "
                   "the record is unchecked here, not disproved"
                   % (doc["commit"][:7], len(doc["files"])), file=sys.stderr)
             return 3
+    if not is_ancestor(doc["commit"]):
+        problems.append("commit %s is not an ancestor of HEAD, so it is not a commit this "
+                        "branch ever served" % doc["commit"][:7])
+    listed, should = set(doc["files"]), set(served())
+    for path in sorted(should - listed):
+        problems.append("%s is served but not listed in build.json" % path)
+    for path in sorted(listed - should):
+        problems.append("%s is listed but this build does not serve it" % path)
     for path, expected in sorted(doc["files"].items()):
         full = os.path.join(ROOT, path)
         if not os.path.exists(full):
@@ -126,22 +153,16 @@ def check():
             continue
         if sha256_file(full) != expected:
             problems.append("%s does not match the hash in build.json" % path)
-            continue
         try:
-            committed = git("rev-parse", "%s:%s" % (doc["commit"], path))
+            git("cat-file", "-e", "%s:%s" % (doc["commit"], path))
         except subprocess.CalledProcessError:
-            problems.append("%s is not in commit %s" % (path, doc["commit"][:7]))
-            continue
-        on_disk = git("hash-object", path)
-        if committed != on_disk:
-            problems.append("%s differs from commit %s" % (path, doc["commit"][:7]))
+            problems.append("%s is not in commit %s's tree" % (path, doc["commit"][:7]))
     if problems:
         for problem in problems:
             print("BUILD: " + problem, file=sys.stderr)
         return 1
-    print("BUILD: %d of %d listed file(s) match commit %s (%s) byte for byte - each one on "
-          "disk, and in that commit's tree"
-          % (len(doc["files"]), len(doc["files"]), doc["commit"][:7], doc["commit"]))
+    print("BUILD: %d listed file(s) all match on disk, all exist in commit %s, and the record "
+          "lists exactly what this build serves" % (len(doc["files"]), doc["commit"][:7]))
     return 0
 
 
