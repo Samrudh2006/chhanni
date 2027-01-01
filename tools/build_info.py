@@ -17,7 +17,8 @@ exceptions, and the file says so.
 
 `--check` has three answers and they are three different facts:
 
-    0  every listed file matches the named commit's blob, on disk and in that commit's tree
+    0  every listed hash matches the file on disk, and the named commit is an ancestor of HEAD
+       carrying every path the record lists
     1  a listed file does not match: the record is wrong
     3  the named commit cannot be reached from this clone, so nothing could be compared: the
        record is unchecked here, not disproved. A commit that a fetch cannot supply used to
@@ -102,7 +103,15 @@ def fetch_commit(sha):
 
 
 def check():
-    """Every listed file must match the named commit's blob, and the disk."""
+    """Every listed hash must match the file on disk, and the record's provenance must hold: the
+    named commit is an ancestor of HEAD and carries every path the record lists.
+
+    The bytes the record is checked against are the disk's, not the named commit's. A record
+    committed with the change it describes hashes bytes that commit does not contain yet, so
+    requiring the two to be equal refuses every landing: measured 2027-01-01, one byte of a page
+    changed with the record regenerated, red, with the record fresh and correct. The evidence for
+    the bytes is the disk; the provenance is ancestry plus a carried path.
+    """
     if not os.path.exists(OUT):
         print("BUILD: there is no build.json in this repository, so nothing names the build "
               "being served and there is nothing to check", file=sys.stderr)
@@ -110,15 +119,43 @@ def check():
     with open(OUT, encoding="utf-8") as fh:
         doc = json.load(fh)
     problems = []
-    if not have_commit(doc["commit"]):
-        if fetch_commit(doc["commit"]):
-            print("fetched commit %s, which this clone did not hold" % doc["commit"][:7])
+    commit = doc["commit"]
+    if not have_commit(commit):
+        if fetch_commit(commit):
+            print("fetched commit %s, which this clone did not hold" % commit[:7])
         else:
-            print("BUILD: cannot decide - commit %s is not in this clone and could not be "
-                  "fetched, so the %d blob(s) build.json names could not be compared with it; "
-                  "the record is unchecked here, not disproved"
-                  % (doc["commit"][:7], len(doc["files"])), file=sys.stderr)
+            print("BUILD: cannot decide - commit %s is not in this clone and could not be fetched, "
+                  "so the record's provenance cannot be checked; the record is unchecked here, "
+                  "not disproved" % commit[:7], file=sys.stderr)
             return 3
+    def is_ancestor():
+        return subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", commit, "HEAD"],
+                              capture_output=True).returncode == 0
+
+    ancestry = is_ancestor()
+    if not ancestry and git("rev-parse", "--is-shallow-repository") == "true":
+        # A CI checkout is one grafted commit and the record names an earlier one, so ancestry is
+        # unknown until the history behind it is fetched. Ask for it before calling it unknown.
+        try:
+            git("fetch", "--unshallow", "origin")
+        except subprocess.CalledProcessError:
+            pass
+        ancestry = is_ancestor()
+    if ancestry:
+        for path in sorted(doc["files"]):
+            try:
+                git("rev-parse", "%s:%s" % (commit, path))
+            except subprocess.CalledProcessError:
+                problems.append("%s is listed in the record and not in commit %s's tree, so the "
+                                "record's provenance does not cover it" % (path, commit[:7]))
+    elif git("rev-parse", "--is-shallow-repository") == "true":
+        print("BUILD: cannot decide - this clone is shallow, so whether commit %s is an ancestor "
+              "of HEAD cannot be established here; the record is unchecked, not disproved"
+              % commit[:7], file=sys.stderr)
+        return 3
+    else:
+        problems.append("commit %s is not an ancestor of HEAD, so the record describes a build "
+                        "this tree did not come from" % commit[:7])
     for path, expected in sorted(doc["files"].items()):
         full = os.path.join(ROOT, path)
         if not os.path.exists(full):
@@ -126,24 +163,15 @@ def check():
             continue
         if sha256_file(full) != expected:
             problems.append("%s does not match the hash in build.json" % path)
-            continue
-        try:
-            committed = git("rev-parse", "%s:%s" % (doc["commit"], path))
-        except subprocess.CalledProcessError:
-            problems.append("%s is not in commit %s" % (path, doc["commit"][:7]))
-            continue
-        on_disk = git("hash-object", path)
-        if committed != on_disk:
-            problems.append("%s differs from commit %s" % (path, doc["commit"][:7]))
+    for path in sorted(set(served()) - set(doc["files"])):
+        problems.append("%s is served and not in the record: run the generator" % path)
     if problems:
         for problem in problems:
             print("BUILD: " + problem, file=sys.stderr)
         return 1
-    print("BUILD: %d of %d listed file(s) match commit %s (%s) byte for byte - each one on "
-          "disk, and in that commit's tree"
-          % (len(doc["files"]), len(doc["files"]), doc["commit"][:7], doc["commit"]))
+    print("BUILD: %d file(s) match the served bytes, and commit %s carries every one of them"
+          % (len(doc["files"]), commit[:7]))
     return 0
-
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
