@@ -187,3 +187,20 @@
     setStatus("could not load the policy file: " + err.message + " (the reading still works, without policy)", true);
   });
 })();
+
+/* The same build line as the landing page, from the same record: one build.json names
+ * both pages, so the two cannot claim different builds. */
+(function () {
+  var slot = document.getElementById("build-line");
+  if (!slot) return;
+  fetch("build.json", { cache: "no-store" }).then(function (r) {
+    if (!r.ok) throw new Error("build.json " + r.status);
+    return r.json();
+  }).then(function (b) {
+    var short = String(b.commit || "").slice(0, 7);
+    var files = b.files ? Object.keys(b.files).length : 0;
+    slot.textContent = "build " + short + " generated " + b.generated + ", " + files + " files hashed.";
+  }).catch(function () {
+    slot.textContent = "build: this page could not read its build record, so it cannot say which build it is.";
+  });
+})();

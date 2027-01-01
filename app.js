@@ -214,3 +214,23 @@
     document.getElementById("provenance").textContent = "could not load the files this page renders from: " + err.message;
   });
 })();
+
+/* Which build is this page? build.json names the commit whose files this page serves,
+ * with the sha256 of every one of them, so a reader can say which build they are
+ * looking at instead of guessing from a deploy time. The line is rendered from that
+ * record at load: it cannot be a stamp written into the HTML that then disagrees with
+ * the record. */
+(function () {
+  var slot = document.getElementById("build-line");
+  if (!slot) return;
+  fetch("build.json", { cache: "no-store" }).then(function (r) {
+    if (!r.ok) throw new Error("build.json " + r.status);
+    return r.json();
+  }).then(function (b) {
+    var short = String(b.commit || "").slice(0, 7);
+    var files = b.files ? Object.keys(b.files).length : 0;
+    slot.textContent = "build " + short + " generated " + b.generated + ", " + files + " files hashed.";
+  }).catch(function () {
+    slot.textContent = "build: this page could not read its build record, so it cannot say which build it is.";
+  });
+})();

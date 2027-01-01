@@ -69,3 +69,14 @@ jobs:
               assert m['files'][key] == actual, '%s is stale: run python3 measure.py' % key
           print('corpus and policy hashes match the results')
           PY
+      # The page must be able to say which build it is, and the record must be true: the
+      # files listed in build.json have to match the commit it names, and the line a
+      # reader sees has to render from that record rather than from a stamp typed into
+      # the HTML.
+      - name: the served files match the commit build.json names
+        run: python3 tools/build_info.py --check
+
+      - name: both pages show the build their record names
+        run: |
+          node tools/build_reader_check.js --page index.html --record build.json
+          node tools/build_reader_check.js --page workspace.html --record build.json
