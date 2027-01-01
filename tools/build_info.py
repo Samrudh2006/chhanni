@@ -139,8 +139,23 @@ def check():
                   % (doc["commit"][:7], len(doc["files"])), file=sys.stderr)
             return 3
     if not is_ancestor(doc["commit"]):
-        problems.append("commit %s is not an ancestor of HEAD, so it is not a commit this "
-                        "branch ever served" % doc["commit"][:7])
+        if git("rev-parse", "--is-shallow-repository") == "true":
+            # A CI checkout is one grafted commit and the record names an earlier one, so ancestry
+            # is unknown until the history behind it is fetched. Ask before calling it false.
+            try:
+                git("fetch", "--unshallow", "origin")
+            except subprocess.CalledProcessError:
+                pass
+        if is_ancestor(doc["commit"]):
+            pass
+        elif git("rev-parse", "--is-shallow-repository") == "true":
+            print("BUILD: cannot decide - this clone is shallow and commit %s is not reachable "
+                  "from it, so whether it is an ancestor of HEAD cannot be established here; the "
+                  "record is unchecked, not disproved" % doc["commit"][:7], file=sys.stderr)
+            return 3
+        else:
+            problems.append("commit %s is not an ancestor of HEAD, so it is not a commit this "
+                            "branch ever served" % doc["commit"][:7])
     listed, should = set(doc["files"]), set(served())
     for path in sorted(should - listed):
         problems.append("%s is served but not listed in build.json" % path)
