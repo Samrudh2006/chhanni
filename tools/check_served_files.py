@@ -20,6 +20,8 @@ a network failure is not a pass and is not a defect in the tree).
 """
 from __future__ import annotations
 
+import json
+
 import argparse
 import os
 import re
@@ -31,20 +33,67 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://samrudh2006.github.io/chhanni/"
 PAGES = ("index.html", "workspace.html")
 
-EXTRA_PATHS = ("results/measurement.json", "results/comparison.json", "data/dmarc-policies.json", "data/presets.json", "build.json", "engine.js")
+EXTRA_PATHS = ()
 
 FETCH = re.compile(r"""fetch\(\s*['"]([^'"]+)['"]""")
+# A page usually does not fetch at the call site: it calls a helper, getJSON("data/x.json").
+# The literal is still in the page, and a reader can see it, so the extraction reads it too
+# rather than being told about it in a config list - a list someone forgets to add to is a
+# false pass waiting to happen ("ok, every path served" while the important one is invisible).
+HELPER = re.compile(r"""[A-Za-z_$][\w$.]*\(\s*['"]([^'"]+\.(?:json|txt|csv|tsv|xml|svg))['"]""")
 LITERAL = re.compile(r"""path:\s*['"]([^'"]+)['"]""")
 
 
 def fetched_paths() -> tuple:
-    """(static paths the pages fetch, count of fetches that are built at runtime)."""
-    paths, dynamic = set(), 0
+    """(paths by source, count of fetches that are built at runtime).
+
+    The paths are split by where they were found, because a count that stops matching the
+    code is the one thing that shows a path has gone invisible: if a page grows a fourth
+    helper-built fetch and the "from the page" number does not move, that is visible without
+    anyone remembering to update anything.
+    """
+    sources = {"fetch": set(), "helper": set(), "literal": set(), "tag": set(),
+               "extra": set(EXTRA_PATHS)}
+    paths, dynamic = (sources["fetch"] | sources["helper"] | sources["literal"] |
+                      sources["tag"] | sources["extra"]), 0
     for page in PAGES:
         full = os.path.join(ROOT, page)
         if not os.path.exists(full):
             continue
         text = open(full, encoding="utf-8").read()
+        # The page's own scripts and stylesheet are fetched at load too, by the browser
+        # rather than by fetch(), and they are the files whose absence breaks a page hardest.
+        for ref in re.findall(r"""<(?:script[^>]+src|link[^>]+href)=["']([^"']+)["']""", text):
+            if not ref.startswith(("http://", "https://", "//", "#", "data:")):
+                sources["tag"].add(ref)
+        # An image is the most visible thing a page can fail to serve, so the fourth source is
+        # every image reference the browser resolves at load: img src, img/source srcset (first
+        # URL of each candidate), and a video poster.
+        for ref in re.findall(r"""<img[^>]+src=["']([^"']+)["']""", text):
+            if not ref.startswith(("http://", "https://", "//", "#", "data:")):
+                sources["tag"].add(ref)
+        for ref in re.findall(r"""<source[^>]+srcset=["']([^"']+)["']""", text):
+            first = ref.split(",")[0].strip().split(" ")[0]
+            if first and not first.startswith(("http://", "https://", "//", "data:")):
+                sources["tag"].add(first)
+        for ref in re.findall(r"""<video[^>]+poster=["']([^"']+)["']""", text):
+            if not ref.startswith(("http://", "https://", "//", "data:")):
+                sources["tag"].add(ref)
+        # A page usually keeps its fetches in the scripts it loads, not in the HTML, so the
+        # extraction reads those too. Reading only the page missed every path on gumpu.
+        for src in re.findall(r"""<script[^>]+src=["']([^"']+)["']""", text):
+            if src.startswith(("http://", "https://", "//")):
+                continue
+            script = os.path.join(ROOT, src.split("?")[0])
+            if os.path.exists(script):
+                text += "\n" + open(script, encoding="utf-8").read()
+        for match in HELPER.finditer(text):
+            url = match.group(1)
+            rest = text[match.end():match.end() + 3].lstrip()
+            if "+" in url or "${" in url or rest.startswith("+"):
+                dynamic += 1
+                continue
+            sources["helper"].add(url)
         for match in FETCH.finditer(text):
             url = match.group(1)
             rest = text[match.end():match.end() + 3].lstrip()
@@ -54,7 +103,7 @@ def fetched_paths() -> tuple:
             if "+" in url or "${" in url or rest.startswith("+") or url.endswith("/"):
                 dynamic += 1
                 continue
-            paths.add(url)
+            sources["fetch"].add(url)
         # The console's sample list: each entry is a path it fetches by literal. A literal
         # that is only the first half of a concatenation - path: "rules/" + f - is a
         # directory, not a file, and fetching it answers 404 for a reason that has nothing to
@@ -64,34 +113,100 @@ def fetched_paths() -> tuple:
             if rest.startswith("+") or match.group(1).endswith("/"):
                 dynamic += 1
                 continue
-            paths.add("./" + match.group(1))
+            sources["literal"].add("./" + match.group(1))
     clean = set()
     for path in paths:
         path = path.split("?")[0]
         path = path[2:] if path.startswith("./") else path
         if path and not path.startswith(("http://", "https://", "#")):
             clean.add(path)
-    clean.update(EXTRA_PATHS)
-    return sorted(clean), dynamic
+    out = {}
+    for name, group in sources.items():
+        got = set()
+        for path in group:
+            path = path.split("?")[0]
+            path = path[2:] if path.startswith("./") else path
+            if path and not path.startswith(("http://", "https://", "#")):
+                got.add(path)
+        out[name] = got
+    merged = set().union(*out.values())
+    return sorted(merged), dynamic, out
+
+
+def wait_for_build(base: str, sha: str, timeout: int):
+    """Wait for the deploy that serves this commit, then check. Returns the seconds waited,
+    or None if it never landed.
+
+    A guard that fetches the deployed site cannot pass on the push that adds a file: the
+    deploy serving it has not happened yet. Gating on push would refuse the landing it exists
+    to allow, so the wait is bounded and it says how long it waited - a slow deploy then reads
+    as slow, not as a broken page, and a deploy that never lands is undecided (exit 3) rather
+    than red.
+    """
+    import time
+    started = time.time()
+    while True:
+        elapsed = int(time.time() - started)
+        try:
+            with urllib.request.urlopen(base + "build.json?cb=%d" % int(time.time()), timeout=20) as r:
+                doc = json.loads(r.read().decode("utf-8"))
+            named = str(doc.get("sha") or doc.get("commit") or "")
+            if named.startswith(sha) or sha.startswith(named[:7]) and named:
+                return elapsed
+        except Exception:
+            pass
+        if elapsed >= timeout:
+            return None
+        time.sleep(min(15, max(2, timeout // 20)))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", default=BASE, help="the deployed site root to fetch from")
+    parser.add_argument("--wait-for", default=None,
+                        help="wait for the deployed build.json to name this commit before checking")
+    parser.add_argument("--timeout", type=int, default=600,
+                        help="how long to wait for that build, in seconds (default 600)")
     args = parser.parse_args()
     base = args.base if args.base.endswith("/") else args.base + "/"
 
-    paths, dynamic = fetched_paths()
+    if args.wait_for:
+        waited = wait_for_build(base, args.wait_for, args.timeout)
+        if waited is None:
+            print("skip the deployed site did not serve build %s within %ds, so nothing was "
+                  "proved either way" % (args.wait_for[:7], args.timeout))
+            return 3
+        print("waited %ds for build %s to be served" % (waited, args.wait_for[:7]))
+
+    paths, dynamic, by_source = fetched_paths()
     if not paths:
         print("FAIL no runtime fetch was found in %s, so this check examined nothing"
               % ", ".join(PAGES), file=sys.stderr)
         return 1
 
+    # Which build was this run against? A file's status can change under you mid-deploy: one
+    # scan read a path as 200 and the same path as 404 two minutes later, with the served
+    # script switching between the two, and both readings were true when taken. A scan that
+    # names its commit can tell "not deployed yet" from "not served".
+    served_build = None
+    try:
+        with urllib.request.urlopen(base + "build.json?cb=%d" % os.getpid(), timeout=20) as r:
+            doc = json.loads(r.read().decode("utf-8"))
+        served_build = str(doc.get("sha") or doc.get("commit") or "")[:7] or None
+    except Exception:
+        served_build = None
+    print("checked against build %s served at %s" % (served_build or "unknown (no build.json)", base))
+
     nojekyll = os.path.exists(os.path.join(ROOT, ".nojekyll"))
     underscore = [path for path in paths if any(part.startswith("_") for part in path.split("/"))]
     problems, unreachable = [], 0
-    print("fetched at runtime: %d static path(s), %d built at runtime and not checked here"
-          % (len(paths), dynamic))
+    print("fetched at runtime: %d static path(s) - %d from the page's fetch calls, %d from the "
+          "page's helper calls, %d from path: literals, %d from EXTRA_PATHS - and %d built at "
+          "runtime and not checked here"
+          % (len(paths), len(by_source["fetch"]), len(by_source["helper"]),
+             len(by_source["literal"]), len(by_source["extra"]), dynamic))
+    print("also fetched by the browser at load: %d script, style, image and poster tag(s)"
+          % len(by_source["tag"]))
     for path in paths:
         url = base + path + "?cb=%d" % os.getpid()
         try:
@@ -113,6 +228,12 @@ def main() -> int:
     if underscore and not nojekyll:
         problems.append("%s begins with an underscore and this repository has no .nojekyll, so "
                         "GitHub Pages will not serve it" % ", ".join(underscore))
+    # Two ways this extraction lies, both seen in the fleet, so a reader who meets a 404 here
+    # knows what to check before changing a page that was fine:
+    #   1. a directory is not a file - "rules/" and "./loghawk/" answer 404 for a reason that
+    #      has nothing to do with the deploy, and a static scan cannot always tell;
+    #   2. prose looks like a path - one page's error string reads "_techniques.json is not on
+    #      this site", which a scanner reads as a fetch target.
     if underscore:
         print("note %d fetched path(s) carry an underscore segment; .nojekyll is %s"
               % (len(underscore), "present" if nojekyll else "MISSING"))
