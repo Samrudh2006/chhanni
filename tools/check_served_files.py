@@ -2,15 +2,17 @@
 """Every file the page fetches at runtime is actually served, checked over HTTP.
 
 A check that reads the repository cannot see a hosting rule. gumpu's Use now fetched
-data/index/_techniques.json - committed, present, hashed in its build record - and GitHub Pages
-answered 404 for the whole time the control was thought to be done, because Jekyll excludes every
-path beginning with an underscore. The build record proved the file was in the tree and the reader
+data/index/_techniques.json - committed, present, hashed in its build record - and the served site
+answered 404 for the whole time the control was thought to be done. The build record proved the file was in the tree and the reader
 check proved the page rendered; neither could prove the server hands the file over.
 
 So this fetches. It reads the paths the page asks for at load, GETs each from the deployed site
 with a cache-buster, and requires a 200 with a body. A path with a segment starting with `_` is
-called out on its own, because that is the shape a hosting rule eats and the shape a tree check
-cannot see.
+called out as a hint, not as a verdict: the underscore is worth knowing about, and whether a
+hosting rule eats it is not established. Measured twice against each other - `.nojekyll` was
+served on eight fleet sites, and the same path answered 200 and then 404 two minutes apart on
+gumpu - so the likely cause there was the deploy, not the underscore. Renaming the file is still
+the cheap fix, because it removes the question.
 
 Exit 0 every path served, 1 a path not served, 3 the site could not be reached (cannot decide -
 a network failure is not a pass and is not a defect in the tree).
@@ -29,6 +31,9 @@ import sys
 import urllib.error
 import urllib.request
 
+# ROOT is where the pages live. It defaults to the repository this file sits in, and
+# --root overrides it: run from somewhere else, the default reads a directory with no
+# pages in it, and a guard that examined nothing must not report ok.
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://samrudh2006.github.io/chhanni/"
 PAGES = ("index.html", "workspace.html")
@@ -44,7 +49,7 @@ HELPER = re.compile(r"""[A-Za-z_$][\w$.]*\(\s*['"]([^'"]+\.(?:json|txt|csv|tsv|x
 LITERAL = re.compile(r"""path:\s*['"]([^'"]+)['"]""")
 
 
-def fetched_paths() -> tuple:
+def fetched_paths(root=None) -> tuple:
     """(paths by source, count of fetches that are built at runtime).
 
     The paths are split by where they were found, because a count that stops matching the
@@ -56,10 +61,14 @@ def fetched_paths() -> tuple:
                "extra": set(EXTRA_PATHS)}
     paths, dynamic = (sources["fetch"] | sources["helper"] | sources["literal"] |
                       sources["tag"] | sources["extra"]), 0
+    root = root or ROOT
+    seen_pages = 0
     for page in PAGES:
-        full = os.path.join(ROOT, page)
+        full = os.path.join(root, page)
         if not os.path.exists(full):
+            print("note %s is not under %s, so it was not read" % (page, root))
             continue
+        seen_pages += 1
         text = open(full, encoding="utf-8").read()
         # The page's own scripts and stylesheet are fetched at load too, by the browser
         # rather than by fetch(), and they are the files whose absence breaks a page hardest.
@@ -84,7 +93,7 @@ def fetched_paths() -> tuple:
         for src in re.findall(r"""<script[^>]+src=["']([^"']+)["']""", text):
             if src.startswith(("http://", "https://", "//")):
                 continue
-            script = os.path.join(ROOT, src.split("?")[0])
+            script = os.path.join(root, src.split("?")[0])
             if os.path.exists(script):
                 text += "\n" + open(script, encoding="utf-8").read()
         for match in HELPER.finditer(text):
@@ -130,7 +139,7 @@ def fetched_paths() -> tuple:
                 got.add(path)
         out[name] = got
     merged = set().union(*out.values())
-    return sorted(merged), dynamic, out
+    return sorted(merged), dynamic, out, seen_pages
 
 
 def wait_for_build(base: str, sha: str, timeout: int):
@@ -163,6 +172,8 @@ def wait_for_build(base: str, sha: str, timeout: int):
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", default=BASE, help="the deployed site root to fetch from")
+    parser.add_argument("--root", default=None,
+                        help="the repository holding the pages (default: the one this file is in)")
     parser.add_argument("--wait-for", default=None,
                         help="wait for the deployed build.json to name this commit before checking")
     parser.add_argument("--timeout", type=int, default=600,
@@ -178,10 +189,14 @@ def main() -> int:
             return 3
         print("waited %ds for build %s to be served" % (waited, args.wait_for[:7]))
 
-    paths, dynamic, by_source = fetched_paths()
+    paths, dynamic, by_source, pages_read = fetched_paths(args.root)
     if not paths:
         print("FAIL no runtime fetch was found in %s, so this check examined nothing"
               % ", ".join(PAGES), file=sys.stderr)
+        return 1
+    if not pages_read:
+        print("FAIL none of the pages %s were found under %s, so nothing on them was read; "
+              "pass --root" % (", ".join(PAGES), args.root or ROOT), file=sys.stderr)
         return 1
 
     # Which build was this run against? A file's status can change under you mid-deploy: one
@@ -197,7 +212,7 @@ def main() -> int:
         served_build = None
     print("checked against build %s served at %s" % (served_build or "unknown (no build.json)", base))
 
-    nojekyll = os.path.exists(os.path.join(ROOT, ".nojekyll"))
+    nojekyll = os.path.exists(os.path.join(args.root or ROOT, ".nojekyll"))
     underscore = [path for path in paths if any(part.startswith("_") for part in path.split("/"))]
     problems, unreachable = [], 0
     print("fetched at runtime: %d static path(s) - %d from the page's fetch calls, %d from the "
@@ -226,8 +241,11 @@ def main() -> int:
         print("  200  %-46s %d bytes" % (path, len(body)))
 
     if underscore and not nojekyll:
-        problems.append("%s begins with an underscore and this repository has no .nojekyll, so "
-                        "GitHub Pages will not serve it" % ", ".join(underscore))
+        # A warning, not a failure. Whether a hosting rule eats an underscore path is not
+        # established: .nojekyll is served on eight sites, and one path answered 200 and then
+        # 404 two minutes apart, which an exclusion rule cannot do. Call it out; do not fail on it.
+        print("warn %s carries an underscore segment and this repository has no .nojekyll; that is "
+              "worth knowing, and it is not by itself a fault" % ", ".join(underscore))
     # Two ways this extraction lies, both seen in the fleet, so a reader who meets a 404 here
     # knows what to check before changing a page that was fine:
     #   1. a directory is not a file - "rules/" and "./loghawk/" answer 404 for a reason that
